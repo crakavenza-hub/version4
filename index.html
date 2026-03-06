@@ -1,0 +1,2866 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Pablo Collazo · Calculator</title>
+
+<!-- PWA Manifest -->
+<link rel="manifest" href="manifest.json">
+
+<!-- Theme / Status bar -->
+<meta name="theme-color" content="#07090c">
+<meta name="msapplication-TileColor" content="#07090c">
+<meta name="msapplication-TileImage" content="icons/icon-144x144.png">
+
+<!-- iOS PWA -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tubero">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152x152.png">
+<link rel="apple-touch-icon" sizes="144x144" href="icons/icon-144x144.png">
+<link rel="apple-touch-icon" sizes="128x128" href="icons/icon-128x128.png">
+
+<!-- Android PWA -->
+<meta name="mobile-web-app-capable" content="yes">
+
+<!-- Favicons -->
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16x16.png">
+
+<!-- SEO / descripción -->
+<meta name="description" content="Calculadora industrial de tubería inox: bayoneta, injerto, desarrollo, plantillas, cuerdas y arcos de círculo.">
+<meta name="author" content="Pablo Collazo">
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Exo+2:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #07090c;
+  --s1:       #0c1018;
+  --s2:       #111622;
+  --s3:       #18202e;
+  --bdr:      #1e2a3a;
+  --bdr2:     #283a52;
+  --cyan:     #00d4ff;
+  --cyandim:  rgba(0,212,255,0.12);
+  --cyanglow: rgba(0,212,255,0.35);
+  --orange:   #ff7b00;
+  --orangedim:rgba(255,123,0,0.12);
+  --red:      #ff3b3b;
+  --reddim:   rgba(255,59,59,0.12);
+  --green:    #00ff88;
+  --greendim: rgba(0,255,136,0.12);
+  --purple:   #c084fc;
+  --purpledim:rgba(192,132,252,0.12);
+  --text:     #ddeeff;
+  --text2:    #7a9ab8;
+  --text3:    #3a5070;
+  --mono:     'Share Tech Mono', monospace;
+  --title:    'Orbitron', sans-serif;
+  --body:     'Exo 2', sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html{height:100%;background:#070a0e;}
+body{
+  height:100%;
+  overflow:hidden;
+  background:transparent;
+  font-family:var(--body);
+  color:var(--text);
+  display:flex;
+  flex-direction:column;
+  max-width:430px;
+  margin:0 auto;
+  position:relative;
+  padding-top:env(safe-area-inset-top);
+  padding-bottom:env(safe-area-inset-bottom);
+}
+
+/* ─── FONDO ISOMÉTRICO ───────────────────────────────── */
+#iso-bg{
+  position:fixed;
+  top:0; left:50%;
+  transform:translateX(-50%);
+  width:430px; height:100%;
+  pointer-events:none;
+  z-index:0;
+}
+
+/* ─── HEADER ─────────────────────────────────────────── */
+.app-header{
+  position:relative;
+  z-index:10;
+  flex-shrink:0;
+  background:linear-gradient(180deg, rgba(10,16,32,0.92) 0%, rgba(12,16,24,0.88) 100%);
+  border-bottom:1px solid var(--bdr);
+  overflow:hidden;
+  backdrop-filter:blur(4px);
+  -webkit-backdrop-filter:blur(4px);
+}
+.header-pipe{
+  position:absolute;
+  bottom:0; left:0; right:0;
+  height:3px;
+  background:linear-gradient(90deg, transparent 0%, var(--cyan) 20%, var(--cyan) 80%, transparent 100%);
+  box-shadow:0 0 12px var(--cyan), 0 0 30px var(--cyanglow);
+}
+.header-pipe::before, .header-pipe::after{
+  content:'';
+  position:absolute;
+  top:-4px;
+  width:11px; height:11px;
+  border-radius:50%;
+  background:var(--s1);
+  border:2px solid var(--cyan);
+  box-shadow:0 0 8px var(--cyan);
+}
+.header-pipe::before{left:18%;}
+.header-pipe::after{right:18%;}
+.header-inner{
+  padding:16px 18px 20px;
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+.header-icon{width:52px; height:52px; flex-shrink:0; position:relative;}
+.header-icon svg{width:100%;height:100%;}
+.h-name{font-family:var(--title);font-size:11px;font-weight:700;letter-spacing:3px;color:var(--cyan);text-transform:uppercase;line-height:1;}
+.h-title{font-family:var(--title);font-size:20px;font-weight:900;letter-spacing:1px;color:var(--text);line-height:1.1;margin:3px 0;}
+.h-sub{font-family:var(--mono);font-size:9px;color:var(--text3);letter-spacing:2px;}
+
+/* ─── TAB BAR ────────────────────────────────────────── */
+.tab-bar{
+  display:flex;
+  background:rgba(12,16,24,0.85);
+  border-bottom:1px solid var(--bdr);
+  position:relative;
+  z-index:10;
+  flex-shrink:0;
+  backdrop-filter:blur(4px);
+  -webkit-backdrop-filter:blur(4px);
+  overflow-x:auto;
+}
+.tab-bar::-webkit-scrollbar{display:none;}
+.tab-btn{
+  flex:1;
+  min-width:60px;
+  background:none;
+  border:none;
+  color:var(--text3);
+  font-family:var(--body);
+  font-size:8px;
+  font-weight:700;
+  letter-spacing:0.6px;
+  padding:9px 2px 7px;
+  cursor:pointer;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:3px;
+  transition:color 0.2s;
+  text-transform:uppercase;
+  position:relative;
+  white-space:nowrap;
+}
+.tab-btn .ti{font-size:16px;line-height:1;}
+.tab-btn.active{color:var(--cyan);}
+.tab-btn.active::after{
+  content:'';
+  position:absolute;
+  bottom:0; left:15%; right:15%;
+  height:2px;
+  background:var(--cyan);
+  border-radius:2px 2px 0 0;
+  box-shadow:0 0 8px var(--cyan);
+}
+
+/* ─── CONTENT ────────────────────────────────────────── */
+.content-area{
+  flex:1;
+  overflow-y:auto;
+  overflow-x:hidden;
+  position:relative;
+  z-index:1;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-y:contain;
+  scroll-behavior:smooth;
+  background:transparent;
+}
+.content-area::-webkit-scrollbar{width:2px;}
+.content-area::-webkit-scrollbar-thumb{background:var(--bdr2);border-radius:2px;}
+.tab-panel{display:none;padding:14px;animation:fadeSlide 0.18s ease;}
+.tab-panel.active{display:block;}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:translateY(0);}}
+
+/* ─── SECTION TITLE ──────────────────────────────────── */
+.sec-title{
+  font-family:var(--mono);
+  font-size:10px;
+  letter-spacing:3px;
+  color:var(--text3);
+  margin-bottom:12px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  text-transform:uppercase;
+}
+.sec-title::after{content:'';flex:1;height:1px;background:var(--bdr);}
+
+/* ─── CARD ────────────────────────────────────────────── */
+.card{
+  background:rgba(12,16,24,0.92);
+  border:1px solid var(--bdr);
+  border-radius:14px;
+  padding:16px;
+  margin-bottom:12px;
+  position:relative;
+  overflow:hidden;
+  transition:border-color 0.2s;
+}
+.card::after{
+  content:'';
+  position:absolute;
+  top:16px; bottom:16px;
+  left:0;
+  width:3px;
+  border-radius:0 2px 2px 0;
+}
+.c-cyan::after{background:var(--cyan);box-shadow:0 0 10px var(--cyan);}
+.c-orange::after{background:var(--orange);box-shadow:0 0 10px var(--orange);}
+.c-red::after{background:var(--red);box-shadow:0 0 10px var(--red);}
+.c-green::after{background:var(--green);box-shadow:0 0 10px var(--green);}
+.c-purple::after{background:var(--purple);box-shadow:0 0 10px var(--purple);}
+
+.card-flange{position:absolute;top:10px;right:12px;opacity:0.07;font-size:40px;line-height:1;pointer-events:none;font-family:var(--mono);}
+.card-title{font-family:var(--title);font-size:13px;font-weight:700;letter-spacing:2px;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.c-cyan .card-title{color:var(--cyan);}
+.c-orange .card-title{color:var(--orange);}
+.c-red .card-title{color:var(--red);}
+.c-green .card-title{color:var(--green);}
+.c-purple .card-title{color:var(--purple);}
+.ct-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.c-cyan .ct-dot{background:var(--cyan);box-shadow:0 0 6px var(--cyan);}
+.c-orange .ct-dot{background:var(--orange);box-shadow:0 0 6px var(--orange);}
+.c-red .ct-dot{background:var(--red);box-shadow:0 0 6px var(--red);}
+.c-green .ct-dot{background:var(--green);box-shadow:0 0 6px var(--green);}
+.c-purple .ct-dot{background:var(--purple);box-shadow:0 0 6px var(--purple);}
+
+/* ─── INPUTS ─────────────────────────────────────────── */
+.field{margin-bottom:10px;}
+.field-lbl{font-family:var(--mono);font-size:8px;color:var(--text3);letter-spacing:2px;margin-bottom:4px;display:block;text-transform:uppercase;}
+.field-inp{
+  width:100%;
+  background:var(--bg);
+  border:1px solid var(--bdr2);
+  border-radius:8px;
+  color:var(--text);
+  font-family:var(--mono);
+  font-size:20px;
+  padding:10px 14px;
+  text-align:right;
+  outline:none;
+  transition:border-color 0.2s, box-shadow 0.2s;
+  -webkit-appearance:none;
+}
+.c-cyan .field-inp:focus{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(0,212,255,0.1);}
+.c-orange .field-inp:focus{border-color:var(--orange);box-shadow:0 0 0 2px rgba(255,123,0,0.1);}
+.c-red .field-inp:focus{border-color:var(--red);box-shadow:0 0 0 2px rgba(255,59,59,0.1);}
+.c-green .field-inp:focus{border-color:var(--green);box-shadow:0 0 0 2px rgba(0,255,136,0.1);}
+.c-purple .field-inp:focus{border-color:var(--purple);box-shadow:0 0 0 2px rgba(192,132,252,0.1);}
+
+/* ─── RESULT BOX ─────────────────────────────────────── */
+.res-box{background:var(--bg);border:1px solid var(--bdr);border-radius:8px;padding:12px 14px;margin-top:10px;position:relative;}
+.res-lbl{font-family:var(--mono);font-size:8px;color:var(--text3);letter-spacing:2px;margin-bottom:4px;text-transform:uppercase;}
+.res-val{font-family:var(--mono);font-size:30px;font-weight:bold;line-height:1;letter-spacing:1px;}
+.res-unit{font-family:var(--mono);font-size:11px;color:var(--text3);margin-top:3px;letter-spacing:1px;}
+.c-cyan .res-val{color:var(--cyan);}
+.c-orange .res-val{color:var(--orange);}
+.c-red .res-val{color:var(--red);}
+.c-green .res-val{color:var(--green);}
+.c-purple .res-val{color:var(--purple);}
+
+.res-dual{display:flex;gap:20px;align-items:flex-start;}
+.res-dual-item{}
+.res-dual-sublbl{font-family:var(--mono);font-size:8px;color:var(--text3);letter-spacing:1px;margin-bottom:3px;}
+.res-dual-val{font-family:var(--mono);font-size:24px;font-weight:bold;}
+.res-sep{color:var(--bdr2);font-size:24px;padding-top:20px;}
+
+/* ─── COPY BUTTON ────────────────────────────────────── */
+.copy-btn{
+  position:absolute;
+  top:10px; right:10px;
+  background:var(--s2);
+  border:1px solid var(--bdr2);
+  border-radius:6px;
+  color:var(--text3);
+  font-family:var(--mono);
+  font-size:9px;
+  padding:4px 8px;
+  cursor:pointer;
+  letter-spacing:1px;
+  transition:all 0.15s;
+}
+.copy-btn:active{color:var(--cyan);border-color:var(--cyan);}
+.copy-btn.copied{color:var(--green);border-color:var(--green);}
+
+/* ─── BUTTON ─────────────────────────────────────────── */
+.btn-calc{
+  width:100%;
+  margin-top:12px;
+  background:var(--s2);
+  border:1px solid var(--bdr2);
+  border-radius:8px;
+  color:var(--text2);
+  font-family:var(--title);
+  font-size:12px;
+  letter-spacing:3px;
+  padding:12px;
+  cursor:pointer;
+  transition:all 0.18s;
+  text-transform:uppercase;
+}
+.btn-calc:active{transform:scale(0.97);opacity:0.8;}
+.c-cyan .btn-calc:active,.c-cyan .btn-calc:hover{border-color:var(--cyan);color:var(--cyan);background:var(--cyandim);}
+.c-orange .btn-calc:active,.c-orange .btn-calc:hover{border-color:var(--orange);color:var(--orange);background:var(--orangedim);}
+.c-red .btn-calc:active,.c-red .btn-calc:hover{border-color:var(--red);color:var(--red);background:var(--reddim);}
+.c-green .btn-calc:active,.c-green .btn-calc:hover{border-color:var(--green);color:var(--green);background:var(--greendim);}
+.c-purple .btn-calc:active,.c-purple .btn-calc:hover{border-color:var(--purple);color:var(--purple);background:var(--purpledim);}
+
+/* ─── TABLA INJERTO ──────────────────────────────────── */
+.inj-table-wrap{background:rgba(12,16,24,0.95);border:1px solid var(--bdr);border-radius:12px;overflow:hidden;margin-top:4px;}
+.inj-table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12px;}
+.inj-table th{background:var(--s2);color:var(--text3);font-size:8px;letter-spacing:2px;padding:10px 8px;text-align:center;border-bottom:1px solid var(--bdr2);text-transform:uppercase;}
+.inj-table td{padding:9px 8px;text-align:center;border-bottom:1px solid var(--bdr);color:var(--text2);}
+.inj-table tr:last-child td{border-bottom:none;}
+.inj-table .val{color:var(--cyan);font-size:15px;font-weight:bold;}
+.inj-table .pt{color:var(--text3);}
+.inj-table tbody tr:nth-child(even){background:rgba(0,212,255,0.02);}
+.inj-table .row-min td{background:rgba(0,212,255,0.06);}
+.inj-table .row-min .val{color:var(--green);}
+
+/* ─── TUBERÍAS ───────────────────────────────────────── */
+.pipe-hero{background:rgba(12,16,24,0.95);border:1px solid var(--bdr);border-radius:14px;padding:16px;margin-bottom:12px;position:relative;overflow:hidden;}
+.pipe-hero-svg{position:absolute;right:-10px;top:50%;transform:translateY(-50%);opacity:0.07;width:120px;}
+.pipe-hero-label{font-family:var(--mono);font-size:8px;color:var(--text3);letter-spacing:2px;margin-bottom:6px;}
+.pipe-hero-val{font-family:var(--title);font-size:28px;font-weight:900;color:var(--cyan);}
+.pipe-stats-row{display:flex;gap:12px;margin-top:10px;}
+.pipe-stat{flex:1;background:var(--bg);border:1px solid var(--bdr);border-radius:8px;padding:8px 10px;text-align:center;}
+.pipe-stat .ps-val{font-family:var(--mono);font-size:16px;color:var(--orange);}
+.pipe-stat .ps-lbl{font-family:var(--mono);font-size:7px;color:var(--text3);letter-spacing:1px;margin-top:2px;}
+.pipe-search{width:100%;background:var(--s1);border:1px solid var(--bdr2);border-radius:8px;color:var(--text);font-family:var(--mono);font-size:14px;padding:10px 14px;outline:none;margin-bottom:10px;-webkit-appearance:none;transition:border-color 0.2s;}
+.pipe-search::placeholder{color:var(--text3);}
+.pipe-search:focus{border-color:var(--cyan);}
+.chip-row{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;}
+.chip-row::-webkit-scrollbar{display:none;}
+.chip{flex-shrink:0;background:var(--s2);border:1px solid var(--bdr);border-radius:20px;padding:6px 13px;font-family:var(--body);font-size:11px;font-weight:700;color:var(--text3);cursor:pointer;transition:all 0.15s;white-space:nowrap;}
+.chip.on{background:var(--cyandim);border-color:var(--cyan);color:var(--cyan);}
+.pipe-table-wrap{background:rgba(12,16,24,0.95);border:1px solid var(--bdr);border-radius:12px;overflow:hidden;}
+.pipe-table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11px;}
+.pipe-table thead{background:var(--s2);}
+.pipe-table th{padding:10px 6px;text-align:center;font-size:8px;letter-spacing:1.5px;color:var(--text3);border-bottom:1px solid var(--bdr2);text-transform:uppercase;}
+.pipe-table th:first-child{text-align:left;padding-left:14px;}
+.pipe-table td{padding:9px 6px;text-align:center;border-bottom:1px solid var(--bdr);color:var(--text2);}
+.pipe-table td:first-child{text-align:left;padding-left:14px;color:var(--cyan);font-weight:bold;}
+.pipe-table tr:last-child td{border-bottom:none;}
+.pipe-table .kg{color:var(--orange);}
+
+/* ─── CONVERSOR ──────────────────────────────────────── */
+.conv-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+.conv-btn{background:var(--s2);border:1px solid var(--bdr);border-radius:8px;color:var(--text3);font-family:var(--mono);font-size:11px;padding:10px 6px;cursor:pointer;text-align:center;transition:all 0.15s;line-height:1.4;}
+.conv-btn:active{background:var(--s3);border-color:var(--cyan);color:var(--cyan);}
+.pres-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;}
+.pres-card{background:var(--bg);border:1px solid var(--bdr);border-radius:8px;padding:10px;}
+.pres-lbl{font-family:var(--mono);font-size:8px;color:var(--text3);letter-spacing:1.5px;margin-bottom:4px;}
+.pres-val{font-family:var(--mono);font-size:20px;color:var(--orange);}
+.bottom-pad{height:10px;}
+
+/* ─── DESVÍO CON CODOS ───────────────────────────────── */
+.mode-toggle{display:flex;background:var(--bg);border:1px solid var(--bdr2);border-radius:10px;padding:3px;margin-bottom:14px;gap:3px;}
+.mode-btn{flex:1;background:none;border:none;border-radius:7px;color:var(--text3);font-family:var(--body);font-size:11px;font-weight:700;letter-spacing:0.5px;padding:9px 4px;cursor:pointer;transition:all 0.2s;text-transform:uppercase;}
+.mode-btn.on{background:var(--cyandim);color:var(--cyan);border:1px solid rgba(0,212,255,0.3);}
+.desv-diagram{background:var(--bg);border:1px solid var(--bdr);border-radius:10px;padding:12px;margin-bottom:12px;text-align:center;}
+.desv-diagram svg{width:100%;max-width:340px;height:auto;}
+.res-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px;}
+.res-mini{background:var(--bg);border:1px solid var(--bdr);border-radius:8px;padding:10px 8px;text-align:center;}
+.res-mini .rm-lbl{font-family:var(--mono);font-size:7px;color:var(--text3);letter-spacing:1px;margin-bottom:4px;}
+.res-mini .rm-val{font-family:var(--mono);font-size:16px;font-weight:bold;}
+.rm-val.cyan{color:var(--cyan);}
+.rm-val.orange{color:var(--orange);}
+.rm-val.green{color:var(--green);}
+.rm-val.purple{color:var(--purple);}
+.warn-box{background:rgba(255,123,0,0.08);border:1px solid rgba(255,123,0,0.3);border-radius:8px;padding:10px 12px;font-family:var(--mono);font-size:10px;color:var(--orange);letter-spacing:0.5px;margin-top:10px;display:none;}
+
+/* ─── REDUCCIÓN ──────────────────────────────────────── */
+.red-type-row{display:flex;gap:8px;margin-bottom:12px;}
+.red-type-btn{flex:1;background:var(--s2);border:1px solid var(--bdr);border-radius:8px;color:var(--text3);font-family:var(--body);font-size:11px;font-weight:700;padding:10px 6px;cursor:pointer;text-align:center;transition:all 0.15s;text-transform:uppercase;}
+.red-type-btn.on{background:var(--cyandim);border-color:var(--cyan);color:var(--cyan);}
+.red-diagram{background:var(--bg);border:1px solid var(--bdr);border-radius:10px;padding:10px;margin-bottom:12px;}
+.red-diagram svg{width:100%;height:auto;}
+.brida-diagram{background:var(--bg);border:1px solid var(--bdr);border-radius:10px;padding:10px;margin-bottom:12px;}
+.brida-diagram svg{width:100%;height:auto;}
+
+/* ─── TABLA PLANTILLA ────────────────────────────────── */
+.plantilla-table-wrap{background:rgba(12,16,24,0.95);border:1px solid var(--bdr);border-radius:12px;overflow:hidden;margin-top:10px;}
+.plantilla-table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12px;}
+.plantilla-table th{background:var(--s2);color:var(--text3);font-size:8px;letter-spacing:2px;padding:10px 8px;text-align:center;border-bottom:1px solid var(--bdr2);text-transform:uppercase;}
+.plantilla-table td{padding:9px 8px;text-align:center;border-bottom:1px solid var(--bdr);color:var(--text2);}
+.plantilla-table tr:last-child td{border-bottom:none;}
+.plantilla-table .val-p{color:var(--purple);font-size:14px;font-weight:bold;}
+.plantilla-table .val-o{color:var(--orange);font-size:14px;font-weight:bold;}
+.plantilla-table tbody tr:nth-child(even){background:rgba(192,132,252,0.02);}
+
+/* ─── INFO BOX ───────────────────────────────────────── */
+.info-box{background:var(--bg);border:1px solid var(--bdr);border-radius:8px;padding:12px;margin-top:10px;}
+.info-box-lbl{font-family:var(--mono);font-size:8px;color:var(--text3);letter-spacing:1.5px;margin-bottom:6px;}
+.info-box-txt{font-family:var(--mono);font-size:11px;color:var(--text2);line-height:1.7;}
+
+/* ─── DIAGRAMA PLANTILLA ─────────────────────────────── */
+.diag-box{background:var(--bg);border:1px solid var(--bdr);border-radius:10px;padding:12px;margin-bottom:12px;text-align:center;}
+.diag-box svg{width:100%;max-width:340px;height:auto;}
+
+/* ─── OPTIMIZACIONES RENDIMIENTO MÓVIL ───────────────── */
+* { -webkit-tap-highlight-color: transparent; }
+.content-area { -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; }
+.tab-panel { contain: layout style; }
+.card { will-change: auto; }
+.tab-btn.active::after { will-change: auto; }
+
+/* Reducir backdrop-filter en tarjetas (costoso en GPU) — solo en header y tab-bar */
+.card { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.inj-table-wrap { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.pipe-table-wrap { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.plantilla-table-wrap { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.pipe-hero { backdrop-filter: none; -webkit-backdrop-filter: none; }
+
+/* ─── SELECTOR TIPO ──────────────────────────────────── */
+.tipo-row{display:flex;gap:8px;margin-bottom:12px;}
+.tipo-btn{flex:1;background:var(--s2);border:1px solid var(--bdr);border-radius:8px;color:var(--text3);font-family:var(--body);font-size:10px;font-weight:700;padding:10px 4px;cursor:pointer;text-align:center;transition:all 0.15s;text-transform:uppercase;line-height:1.3;}
+.tipo-btn.on{background:var(--purpledim);border-color:var(--purple);color:var(--purple);}
+</style>
+</head>
+<body>
+
+<!-- ══════════════ FONDO ISOMÉTRICO ══════════════ -->
+<svg id="iso-bg" viewBox="0 0 480 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="glowsm" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="0.8" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="480" height="900" fill="#070a0e"/>
+  <line x1="0" y1="120" x2="480" y2="115" stroke="rgba(255,255,255,0.012)" stroke-width="18"/>
+  <line x1="0" y1="300" x2="480" y2="308" stroke="rgba(255,255,255,0.009)" stroke-width="12"/>
+  <line x1="0" y1="550" x2="480" y2="545" stroke="rgba(255,255,255,0.008)" stroke-width="20"/>
+  <line x1="0" y1="780" x2="480" y2="790" stroke="rgba(255,255,255,0.007)" stroke-width="14"/>
+  <g transform="translate(20, 40)" opacity="0.38" filter="url(#glowsm)">
+    <line x1="0" y1="60" x2="200" y2="0" stroke="#4af" stroke-width="0.3"/><line x1="0" y1="80" x2="200" y2="20" stroke="#4af" stroke-width="0.3"/>
+    <line x1="0" y1="100" x2="200" y2="40" stroke="#4af" stroke-width="0.3"/><line x1="0" y1="120" x2="200" y2="60" stroke="#4af" stroke-width="0.3"/>
+    <line x1="0" y1="140" x2="200" y2="80" stroke="#4af" stroke-width="0.3"/><line x1="0" y1="160" x2="200" y2="100" stroke="#4af" stroke-width="0.3"/>
+    <line x1="40" y1="0" x2="0" y2="80" stroke="#4af" stroke-width="0.3"/><line x1="80" y1="0" x2="0" y2="160" stroke="#4af" stroke-width="0.3"/>
+    <line x1="120" y1="0" x2="40" y2="160" stroke="#4af" stroke-width="0.3"/><line x1="160" y1="0" x2="80" y2="160" stroke="#4af" stroke-width="0.3"/>
+    <line x1="200" y1="0" x2="120" y2="160" stroke="#4af" stroke-width="0.3"/>
+    <polygon points="30,90 160,55 160,70 30,105" fill="rgba(0,180,255,0.08)" stroke="#00d4ff" stroke-width="1.2"/>
+    <ellipse cx="30" cy="97" rx="8" ry="12" fill="rgba(0,140,200,0.15)" stroke="#00d4ff" stroke-width="1"/>
+    <polygon points="155,65 165,60 165,130 155,135" fill="rgba(0,180,255,0.08)" stroke="#00d4ff" stroke-width="1.2"/>
+    <ellipse cx="160" cy="130" rx="5" ry="8" fill="rgba(0,140,200,0.15)" stroke="#00d4ff" stroke-width="1"/>
+    <rect x="70" y="66" width="16" height="11" rx="1" fill="rgba(255,180,0,0.1)" stroke="#fa0" stroke-width="0.9"/>
+    <line x1="78" y1="66" x2="78" y2="60" stroke="#fa0" stroke-width="0.9"/>
+    <line x1="74" y1="60" x2="82" y2="60" stroke="#fa0" stroke-width="1.2"/>
+    <text x="85" y="122" font-family="monospace" font-size="5" fill="#4af" transform="rotate(-10,85,122)">1520 mm</text>
+    <rect x="30" y="50" width="55" height="12" rx="2" fill="rgba(0,50,80,0.6)" stroke="#4af" stroke-width="0.6"/>
+    <text x="57" y="59" font-family="monospace" font-size="5.5" fill="#4af" text-anchor="middle">L-2401-3"SS</text>
+  </g>
+  <g transform="translate(-15, 260)" opacity="0.30" filter="url(#glowsm)">
+    <rect x="10" y="10" width="220" height="160" rx="2" fill="rgba(5,15,30,0.4)" stroke="#2af" stroke-width="0.5"/>
+    <line x1="10" y1="40" x2="230" y2="40" stroke="#1af" stroke-width="0.2"/><line x1="10" y1="70" x2="230" y2="70" stroke="#1af" stroke-width="0.2"/>
+    <line x1="10" y1="100" x2="230" y2="100" stroke="#1af" stroke-width="0.2"/><line x1="10" y1="130" x2="230" y2="130" stroke="#1af" stroke-width="0.2"/>
+    <polygon points="30,85 130,55 130,68 30,98" fill="rgba(0,180,255,0.07)" stroke="#00d4ff" stroke-width="1.3"/>
+    <polygon points="143,68 153,64 153,140 143,144" fill="rgba(0,180,255,0.07)" stroke="#00d4ff" stroke-width="1.3"/>
+    <text x="120" y="164" font-family="monospace" font-size="6" fill="#4af" text-anchor="middle">ISO-2401 · LÍNEA VAPOR · 3" SCH40S · AISI316L</text>
+  </g>
+  <g transform="translate(260, 180) rotate(-8)" opacity="0.25">
+    <rect x="0" y="0" width="180" height="130" rx="2" fill="rgba(5,15,30,0.3)" stroke="#2af" stroke-width="0.5"/>
+    <polygon points="10,60 160,40 160,52 10,72" fill="rgba(0,180,255,0.06)" stroke="#00d4ff" stroke-width="1.2"/>
+    <line x1="50" y1="56" x2="50" y2="35" stroke="#00d4ff" stroke-width="1.2"/>
+    <line x1="100" y1="50" x2="100" y2="25" stroke="#00d4ff" stroke-width="1.2"/>
+    <text x="5" y="118" font-family="monospace" font-size="4" fill="#2af">REV.03  APROBADO</text>
+    <text x="5" y="125" font-family="monospace" font-size="3.5" fill="#2af">ISO-1102-A · ⌀4" SCH10S</text>
+  </g>
+  <rect width="480" height="900" fill="rgba(7,9,14,0.45)"/>
+</svg>
+
+<!-- ══════════════ HEADER ══════════════ -->
+<header class="app-header">
+  <div class="header-inner">
+    <div class="header-icon" style="width:52px;height:52px;border-radius:50%;overflow:hidden;border:2px solid var(--cyan);box-shadow:0 0 10px var(--cyanglow);flex-shrink:0;">
+      <img src="icon-192.png" style="width:100%;height:100%;object-fit:cover;" alt="PC">
+    </div>
+    <div class="header-text">
+      <div class="h-name">Pablo Collazo</div>
+      <div class="h-title">CALCULATOR</div>
+      <div class="h-sub">TUBERÍA INDUSTRIAL · ACERO INOX</div>
+    </div>
+  </div>
+  <div class="header-pipe"></div>
+</header>
+
+<!-- ══════════════ TAB BAR ══════════════ -->
+<nav class="tab-bar">
+  <button class="tab-btn active" onclick="showTab('calculos',this)"><span class="ti">⚙️</span>CALC</button>
+  <button class="tab-btn" onclick="showTab('injerto',this)"><span class="ti">🔩</span>INJERTO</button>
+  <button class="tab-btn" onclick="showTab('desviocodos',this)"><span class="ti">📐</span>DESVÍO</button>
+  <button class="tab-btn" onclick="showTab('plantillas',this)"><span class="ti">📋</span>PLANTILLAS</button>
+  <button class="tab-btn" onclick="showTab('tuberias',this)"><span class="ti">🗂️</span>TUBOS</button>
+  <button class="tab-btn" onclick="showTab('conversor',this)"><span class="ti">🔄</span>MÁS</button>
+  <button class="tab-btn" onclick="showTab('cuerda',this)"><span class="ti">⭕</span>CUERDA</button>
+  <button class="tab-btn" onclick="showTab('arco',this)"><span class="ti">🌙</span>ARCO</button>
+  <button class="tab-btn" onclick="showTab('divcuerda',this)"><span class="ti">📏</span>DIV</button>
+</nav>
+
+<!-- ══════════════ CONTENT ══════════════ -->
+<div class="content-area">
+
+  <!-- ═══ TAB 1 · CÁLCULOS ═══ -->
+  <div class="tab-panel active" id="tab-calculos">
+    <div class="sec-title">HERRAMIENTAS</div>
+
+    <!-- BAYONETA -->
+    <div class="card c-orange">
+      <div class="card-flange">⌀</div>
+      <div class="card-title"><span class="ct-dot"></span>BAYONETA 45°</div>
+      <div class="field"><span class="field-lbl">DESPLAZAMIENTO / OFFSET (MM)</span><input type="number" id="offset" class="field-inp" value="300" inputmode="decimal"></div>
+      <div class="field"><span class="field-lbl">AVANCE DEL CODO (MM)</span><input type="number" id="avance" class="field-inp" value="76" inputmode="decimal"></div>
+      <div class="res-box">
+        <button class="copy-btn" onclick="copyVal('r-bayoneta','MM',this)">COPIAR</button>
+        <div class="res-lbl">LONGITUD DE NIPLE</div>
+        <div class="res-val" id="r-bayoneta">348.26</div>
+        <div class="res-unit">MILÍMETROS</div>
+      </div>
+      <button class="btn-calc" onclick="calcBayoneta()">▶&ensp;CALCULAR</button>
+    </div>
+
+    <!-- CORTE DE CODO -->
+    <div class="card c-red">
+      <div class="card-flange">✂</div>
+      <div class="card-title"><span class="ct-dot"></span>CORTE DE CODO</div>
+      <div class="field"><span class="field-lbl">DIÁMETRO Ø EXTERIOR (MM)</span><input type="number" id="diamCodo" class="field-inp" value="60.3" inputmode="decimal"></div>
+      <div class="field"><span class="field-lbl">ÁNGULO DE CORTE (°)</span><input type="number" id="angCodo" class="field-inp" value="45" inputmode="decimal"></div>
+      <div class="res-box">
+        <div class="res-lbl">RESULTADO</div>
+        <div class="res-dual">
+          <div class="res-dual-item">
+            <div class="res-dual-sublbl">LOMO (MÁX.)</div>
+            <div class="res-dual-val" id="r-codo-lomo" style="color:var(--red);">24.98</div>
+            <div class="res-unit">MM</div>
+          </div>
+          <div class="res-sep">|</div>
+          <div class="res-dual-item">
+            <div class="res-dual-sublbl">GARGANTA (MÍN.)</div>
+            <div class="res-dual-val" id="r-codo-int" style="color:var(--red);">0.00</div>
+            <div class="res-unit">MM</div>
+          </div>
+        </div>
+      </div>
+      <button class="btn-calc" onclick="calcCodo()">▶&ensp;CALCULAR</button>
+    </div>
+
+    <!-- PESO ACERO -->
+    <div class="card c-green">
+      <div class="card-flange">⚖</div>
+      <div class="card-title"><span class="ct-dot"></span>PESO ACERO INOX</div>
+      <div class="field"><span class="field-lbl">DIÁMETRO Ø EXTERIOR (MM)</span><input type="number" id="diamPeso" class="field-inp" value="60.3" inputmode="decimal"></div>
+      <div class="field"><span class="field-lbl">ESPESOR DE PARED (MM)</span><input type="number" id="espesor" class="field-inp" value="3.91" inputmode="decimal"></div>
+      <div class="res-box">
+        <button class="copy-btn" onclick="copyVal('r-peso','KG/M',this)">COPIAR</button>
+        <div class="res-lbl">PESO LINEAL</div>
+        <div class="res-val" id="r-peso">5.51</div>
+        <div class="res-unit">KG / METRO LINEAL</div>
+      </div>
+      <button class="btn-calc" onclick="calcPeso()">▶&ensp;CALCULAR</button>
+    </div>
+
+    <!-- DESARROLLO DE CODO -->
+    <div class="card c-cyan">
+      <div class="card-flange">∫</div>
+      <div class="card-title"><span class="ct-dot"></span>DESARROLLO DE CODO</div>
+      <div class="field"><span class="field-lbl">Ø EXTERIOR DEL CODO (MM)</span><input type="number" id="desDiam" class="field-inp" value="60.3" inputmode="decimal"></div>
+      <div class="field"><span class="field-lbl">RADIO DE CURVATURA Rc (MM)</span><input type="number" id="radioCodo" class="field-inp" value="90" inputmode="decimal"></div>
+      <div class="field"><span class="field-lbl">ÁNGULO DE CORTE (°)</span><input type="number" id="angDes" class="field-inp" value="45" inputmode="decimal"></div>
+      <div class="res-box">
+        <div class="res-lbl">DESDE LA CARA DEL CODO</div>
+        <div class="res-grid-3" style="margin-top:8px;">
+          <div class="res-mini">
+            <div class="rm-lbl">LOMO (EXT.)</div>
+            <div class="rm-val cyan" id="r-des-lomo">—</div>
+            <div style="font-family:var(--mono);font-size:8px;color:var(--text3);">MM</div>
+          </div>
+          <div class="res-mini">
+            <div class="rm-lbl">DIFERENCIA</div>
+            <div class="rm-val orange" id="r-des-dif">—</div>
+            <div style="font-family:var(--mono);font-size:8px;color:var(--text3);">MM</div>
+          </div>
+          <div class="res-mini">
+            <div class="rm-lbl">GARGANTA (INT.)</div>
+            <div class="rm-val cyan" id="r-des-garganta">—</div>
+            <div style="font-family:var(--mono);font-size:8px;color:var(--text3);">MM</div>
+          </div>
+        </div>
+        <div class="info-box" style="margin-top:10px;">
+          <div class="info-box-lbl">INSTRUCCIONES DE TALLER</div>
+          <div id="r-des-instrucciones" class="info-box-txt">Introduce los parámetros y pulsa CALCULAR.</div>
+        </div>
+      </div>
+      <button class="btn-calc" onclick="calcDesarrollo()">▶&ensp;CALCULAR</button>
+    </div>
+
+    <div class="bottom-pad"></div>
+  </div>
+
+  <!-- ═══ TAB 2 · INJERTO ═══ -->
+  <div class="tab-panel" id="tab-injerto">
+    <div class="sec-title">INJERTO UNIVERSAL</div>
+    <div class="card c-cyan">
+      <div class="card-title"><span class="ct-dot"></span>PARÁMETROS DE CORTE</div>
+      <div class="field"><span class="field-lbl">COLECTOR Ø EXTERIOR (MM)</span><input type="number" id="colector" class="field-inp" value="114.3" inputmode="decimal"></div>
+      <div class="field"><span class="field-lbl">INJERTO Ø EXTERIOR (MM)</span><input type="number" id="injerto" class="field-inp" value="60.3" inputmode="decimal"></div>
+      <div class="field"><span class="field-lbl">ESPESOR DE PARED DEL INJERTO (MM)</span><input type="number" id="espInj" class="field-inp" value="3.91" inputmode="decimal" oninput="calcInjerto()"></div>
+      <div class="field"><span class="field-lbl">ÁNGULO DE INCIDENCIA (°)</span><input type="number" id="angInj" class="field-inp" value="90" inputmode="decimal"></div>
+      <div class="res-box" style="margin-top:8px;">
+        <div class="res-lbl">RESUMEN</div>
+        <div class="res-grid-3" style="margin-top:6px;">
+          <div class="res-mini"><div class="rm-lbl">Ø INT. INJERTO</div><div class="rm-val cyan" id="r-inj-di">—</div><div style="font-family:var(--mono);font-size:8px;color:var(--text3);">MM</div></div>
+          <div class="res-mini"><div class="rm-lbl">CORONA (MÁX.)</div><div class="rm-val cyan" id="r-inj-max">—</div><div style="font-family:var(--mono);font-size:8px;color:var(--text3);">MM</div></div>
+          <div class="res-mini"><div class="rm-lbl">DESARROLLO</div><div class="rm-val orange" id="r-inj-des">—</div><div style="font-family:var(--mono);font-size:8px;color:var(--text3);">MM</div></div>
+        </div>
+      </div>
+      <button class="btn-calc" onclick="calcInjerto()">▶&ensp;GENERAR TABLA DE CORTE</button>
+    </div>
+    <div class="inj-table-wrap">
+      <table class="inj-table">
+        <thead><tr><th>PT</th><th>GRADOS</th><th>CORTE MM</th><th>POSICIÓN</th></tr></thead>
+        <tbody id="inj-tbody"></tbody>
+      </table>
+    </div>
+    <div class="bottom-pad"></div>
+  </div>
+
+  <!-- ═══ TAB 3 · DESVÍO CON CODOS ═══ -->
+  <div class="tab-panel" id="tab-desviocodos">
+    <div class="sec-title">DESVÍO — CODOS ORIENTADOS</div>
+    <div class="mode-toggle">
+      <button class="mode-btn on" id="modo-offset-btn" onclick="setModoDesv('offset')">📏 OFFSET + ÁNGULO</button>
+      <button class="mode-btn" id="modo-xyz-btn" onclick="setModoDesv('xyz')">🧭 X · Y · Z</button>
+    </div>
+    <div class="card c-cyan">
+      <div class="card-title"><span class="ct-dot"></span>PARÁMETROS</div>
+      <div id="modo-offset">
+        <div class="field"><span class="field-lbl">AVANCE DEL CODO 90° (MM)</span><input type="number" id="dv-avance" class="field-inp" value="76" inputmode="decimal"></div>
+        <div class="field"><span class="field-lbl">OFFSET / DESPLAZAMIENTO (MM)</span><input type="number" id="dv-offset" class="field-inp" value="300" inputmode="decimal"></div>
+        <div class="field"><span class="field-lbl">ÁNGULO DE GIRO EN PLANTA (°)  — 0°=recto · 90°=giro total</span><input type="number" id="dv-angplanta" class="field-inp" value="45" inputmode="decimal"></div>
+      </div>
+      <div id="modo-xyz" style="display:none;">
+        <div class="field"><span class="field-lbl">AVANCE DEL CODO 90° (MM)</span><input type="number" id="dv-avance2" class="field-inp" value="900" inputmode="decimal"></div>
+        <div class="field"><span class="field-lbl">ALTURA — desplazamiento vertical (MM)</span><input type="number" id="dv-altura" class="field-inp" value="600" inputmode="decimal"></div>
+        <div class="field"><span class="field-lbl">DESVIACIÓN — desplazamiento lateral (MM)</span><input type="number" id="dv-desviacion" class="field-inp" value="250" inputmode="decimal"></div>
+        <div class="field"><span class="field-lbl">Ø EXTERIOR DEL TUBO (MM) — para arco F</span><input type="number" id="dv-diam" class="field-inp" value="60.3" inputmode="decimal"></div>
+      </div>
+      <button class="btn-calc" onclick="calcDesvioCodos()">▶&ensp;CALCULAR DESVÍO</button>
+    </div>
+    <div class="desv-diagram">
+      <svg id="desv-svg" viewBox="0 0 320 160" xmlns="http://www.w3.org/2000/svg">
+        <rect width="320" height="160" fill="#07090c"/>
+        <line x1="10" y1="80" x2="80" y2="80" stroke="#00d4ff" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="80" cy="80" r="10" fill="none" stroke="#00d4ff" stroke-width="3"/>
+        <text x="80" y="68" font-family="monospace" font-size="9" fill="#00d4ff" text-anchor="middle">C1</text>
+        <line id="desv-niple-line" x1="90" y1="80" x2="220" y2="80" stroke="#ff7b00" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 4"/>
+        <text id="desv-niple-label" x="155" y="72" font-family="monospace" font-size="10" fill="#ff7b00" text-anchor="middle">NIPLE</text>
+        <circle cx="230" cy="80" r="10" fill="none" stroke="#00d4ff" stroke-width="3"/>
+        <text x="230" y="68" font-family="monospace" font-size="9" fill="#00d4ff" text-anchor="middle">C2</text>
+        <line id="desv-salida-line" x1="240" y1="80" x2="310" y2="110" stroke="#00ff88" stroke-width="4" stroke-linecap="round"/>
+        <text id="desv-ang-label" x="270" y="78" font-family="monospace" font-size="10" fill="#00ff88">α°</text>
+        <rect x="10" y="130" width="10" height="3" fill="#00d4ff" rx="1"/><text x="25" y="134" font-family="monospace" font-size="8" fill="#3a5070">ENTRADA/SALIDA</text>
+        <rect x="110" y="130" width="10" height="3" fill="#ff7b00" rx="1"/><text x="125" y="134" font-family="monospace" font-size="8" fill="#3a5070">NIPLE</text>
+        <rect x="190" y="130" width="10" height="3" fill="#00ff88" rx="1"/><text x="205" y="134" font-family="monospace" font-size="8" fill="#3a5070">DESVÍO</text>
+      </svg>
+    </div>
+    <div class="res-grid-3">
+      <div class="res-mini"><div class="rm-lbl">CORTE C1</div><div class="rm-val orange" id="r-desv-c1">—</div><div style="font-family:var(--mono);font-size:8px;color:var(--text3);">GRADOS</div></div>
+      <div class="res-mini"><div class="rm-lbl">NIPLE</div><div class="rm-val cyan" id="r-desv-niple">—</div><div style="font-family:var(--mono);font-size:8px;color:var(--text3);">MM</div></div>
+      <div class="res-mini"><div class="rm-lbl">CORTE C2</div><div class="rm-val orange" id="r-desv-c2">—</div><div style="font-family:var(--mono);font-size:8px;color:var(--text3);">GRADOS</div></div>
+    </div>
+    <div class="info-box" style="margin-top:10px;">
+      <div class="info-box-lbl">INSTRUCCIONES DE TALLER</div>
+      <div id="r-desv-instrucciones" class="info-box-txt">Introduce los parámetros y pulsa CALCULAR.</div>
+    </div>
+    <div class="warn-box" id="desv-warn">⚠ El ángulo supera 90°. No es posible con un solo niple y dos codos de 90°.</div>
+    <div class="bottom-pad"></div>
+  </div>
+
+  <!-- ═══ TAB 4 · PLANTILLAS ═══ -->
+  <div class="tab-panel" id="tab-plantillas">
+    <div class="sec-title">PLANTILLAS DE TALLER</div>
+
+    <!-- TRUNNION EN CODO -->
+    <div class="card c-purple">
+      <div class="card-flange">⊕</div>
+      <div class="card-title"><span class="ct-dot"></span>TRUNNION EN CODO</div>
+      <div class="tipo-row">
+        <button class="tipo-btn on" id="trun-eje-btn" onclick="setTrunTipo('eje')">📏 AL EJE<br><span style="font-size:8px;font-weight:400;">Perpendicular<br>al tubo recto</span></button>
+        <button class="tipo-btn" id="trun-bajo-btn" onclick="setTrunTipo('bajo')">⬇ PARTE BAJA<br><span style="font-size:8px;font-weight:400;">Radio exterior<br>del codo</span></button>
+      </div>
+
+      <!-- Diagrama dinámico trunnion -->
+      <div class="diag-box">
+        <svg id="trun-diag" viewBox="0 0 300 140" xmlns="http://www.w3.org/2000/svg">
+          <rect width="300" height="140" fill="#07090c"/>
+          <!-- Codo esquemático -->
+          <path d="M20,70 L100,70" stroke="#c084fc" stroke-width="5" stroke-linecap="round" fill="none"/>
+          <path d="M100,70 Q160,70 160,10" stroke="#c084fc" stroke-width="5" stroke-linecap="round" fill="none"/>
+          <line x1="160" y1="10" x2="160" y2="1" stroke="#c084fc" stroke-width="5" stroke-linecap="round"/>
+          <!-- Trunnion AL EJE — perpendicular al eje neutro en punto medio del arco -->
+          <g id="trun-eje-diag">
+            <line x1="130" y1="40" x2="130" y2="100" stroke="#ff7b00" stroke-width="3" stroke-dasharray="5 3"/>
+            <rect x="115" y="95" width="30" height="16" rx="3" fill="rgba(255,123,0,0.15)" stroke="#ff7b00" stroke-width="1.5"/>
+            <text x="130" y="107" font-family="monospace" font-size="8" fill="#ff7b00" text-anchor="middle">TRUN.</text>
+            <line x1="95" y1="40" x2="165" y2="40" stroke="#4af" stroke-width="0.7" stroke-dasharray="3 2"/>
+            <text x="240" y="44" font-family="monospace" font-size="7" fill="#4af">← EJE NEUTRO</text>
+          </g>
+          <!-- Trunnion PARTE BAJA — oculto por defecto -->
+          <g id="trun-bajo-diag" style="display:none">
+            <path d="M60,70 Q130,70 130,0" stroke="rgba(192,132,252,0.2)" stroke-width="12" fill="none"/>
+            <line x1="60" y1="70" x2="60" y2="115" stroke="#ff7b00" stroke-width="3" stroke-dasharray="5 3"/>
+            <rect x="45" y="110" width="30" height="16" rx="3" fill="rgba(255,123,0,0.15)" stroke="#ff7b00" stroke-width="1.5"/>
+            <text x="60" y="122" font-family="monospace" font-size="8" fill="#ff7b00" text-anchor="middle">TRUN.</text>
+            <text x="150" y="90" font-family="monospace" font-size="7" fill="#4af">GENERATRIZ</text>
+            <text x="150" y="99" font-family="monospace" font-size="7" fill="#4af">EXTERIOR</text>
+          </g>
+          <text x="5" y="138" font-family="monospace" font-size="6" fill="#3a5070">CODO 90° — SOPORTE TRUNNION</text>
+        </svg>
+      </div>
+
+      <div class="field"><span class="field-lbl">Ø EXTERIOR DEL CODO (MM)</span><input type="number" id="trun-od" class="field-inp" value="114.3" inputmode="decimal"></div>
+      <div class="field"><span class="field-lbl">RADIO DE CURVATURA DEL CODO (MM)</span><input type="number" id="trun-r" class="field-inp" value="152" inputmode="decimal"></div>
+      <div class="field"><span class="field-lbl">Ø EXTERIOR DEL TRUNNION (MM)</span><input type="number" id="trun-dt" class="field-inp" value="60.3" inputmode="decimal"></div>
+      <div class="field"><span class="field-lbl">ESPESOR DE PARED DEL TRUNNION (MM)</span><input type="number" id="trun-esp" class="field-inp" value="3.91" inputmode="decimal"></div>
+      <div id="trun-eje-fields" style="display:none;"></div>
+
+      <div class="res-box">
+        <div class="res-lbl">PLANTILLA DE CORTE — TRUNNION</div>
+        <div class="res-grid-3" style="margin-top:8px;">
+          <div class="res-mini"><div class="rm-lbl">CORONA</div><div class="rm-val purple" id="r-trun-corona">—</div><div style="font-family:var(--mono);font-size:8px;color:var(--text3);">MM</div></div>
+          <div class="res-mini"><div class="rm-lbl">CUADRANTE</div><div class="rm-val purple" id="r-trun-quad">—</div><div style="font-family:var(--mono);font-size:8px;color:var(--text3);">MM</div></div>
+          <div class="res-mini"><div class="rm-lbl">VALLE</div><div class="rm-val orange" id="r-trun-valle">—</div><div style="font-family:var(--mono);font-size:8px;color:var(--text3);">MM</div></div>
+        </div>
+      </div>
+
+      <div class="plantilla-table-wrap" style="margin-top:10px;">
+        <table class="plantilla-table">
+          <thead><tr><th>PT</th><th>GRADOS</th><th>CORTE MM</th><th>POSICIÓN</th></tr></thead>
+          <tbody id="trun-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="info-box" style="margin-top:10px;">
+        <div class="info-box-lbl">INSTRUCCIONES</div>
+        <div id="trun-instrucciones" class="info-box-txt">Introduce los parámetros y pulsa CALCULAR.</div>
+      </div>
+      <button class="btn-calc" onclick="calcTrunnion()">▶&ensp;GENERAR PLANTILLA</button>
+    </div>
+
+    <!-- ZAPATO — CODO INJERTADO EN COLECTOR -->
+    <div class="card c-cyan">
+      <div class="card-flange">👟</div>
+      <div class="card-title"><span class="ct-dot"></span>ZAPATO — CODO EN COLECTOR</div>
+
+      <div class="diag-box">
+        <svg viewBox="0 0 300 130" xmlns="http://www.w3.org/2000/svg">
+          <rect width="300" height="130" fill="#07090c"/>
+          <!-- Colector horizontal -->
+          <ellipse cx="30" cy="80" rx="6" ry="18" fill="rgba(0,212,255,0.1)" stroke="#00d4ff" stroke-width="1.2"/>
+          <line x1="30" y1="62" x2="270" y2="62" stroke="#00d4ff" stroke-width="2"/>
+          <line x1="30" y1="98" x2="270" y2="98" stroke="#00d4ff" stroke-width="2"/>
+          <ellipse cx="270" cy="80" rx="6" ry="18" fill="rgba(0,212,255,0.1)" stroke="#00d4ff" stroke-width="1.2"/>
+          <text x="150" y="118" font-family="monospace" font-size="7" fill="#00d4ff" text-anchor="middle">COLECTOR — Ø D</text>
+          <!-- Codo injertado (zapato) -->
+          <path d="M150,62 Q150,30 180,20" stroke="#c084fc" stroke-width="4" stroke-linecap="round" fill="none"/>
+          <line x1="180" y1="20" x2="210" y2="20" stroke="#c084fc" stroke-width="4" stroke-linecap="round"/>
+          <text x="215" y="24" font-family="monospace" font-size="7" fill="#c084fc">CODO Ø d</text>
+          <!-- Línea de corte -->
+          <ellipse cx="150" cy="62" rx="8" ry="5" fill="rgba(255,123,0,0.3)" stroke="#ff7b00" stroke-width="1.5"/>
+          <text x="155" y="55" font-family="monospace" font-size="6" fill="#ff7b00">CORTE</text>
+          <text x="5" y="128" font-family="monospace" font-size="6" fill="#3a5070">CODO INJERTADO EN TUBERÍA (ZAPATO)</text>
+        </svg>
+      </div>
+
+      <div class="field"><span class="field-lbl">COLECTOR Ø EXTERIOR (MM) — tubo receptor</span><input type="number" id="zap-dc" class="field-inp" value="168.3" inputmode="decimal"></div>
+      <div class="field"><span class="field-lbl">CODO Ø EXTERIOR (MM) — tubo a injertar</span><input type="number" id="zap-di" class="field-inp" value="60.3" inputmode="decimal"></div>
+      <div class="field"><span class="field-lbl">ESPESOR DE PARED DEL CODO (MM)</span><input type="number" id="zap-esp" class="field-inp" value="3.91" inputmode="decimal"></div>
+      <div class="field" style="display:none;"><input type="number" id="zap-ang" value="90"></div>
+      <div class="field"><span class="field-lbl">ÁNGULO DE INCIDENCIA (°) — 90°=perpendicular</span><input type="number" id="zap-inc" class="field-inp" value="90" inputmode="decimal"></div>
+
+      <div class="res-box">
+        <div class="res-lbl">PLANTILLA DE CORTE — ZAPATO</div>
+        <div class="res-grid-3" style="margin-top:8px;">
+          <div class="res-mini"><div class="rm-lbl">PT MÁX.</div><div class="rm-val cyan" id="r-zap-max">—</div><div style="font-family:var(--mono);font-size:8px;color:var(--text3);">MM</div></div>
+          <div class="res-mini"><div class="rm-lbl">PT MÍN.</div><div class="rm-val orange" id="r-zap-min">—</div><div style="font-family:var(--mono);font-size:8px;color:var(--text3);">MM</div></div>
+          <div class="res-mini"><div class="rm-lbl">DIFERENCIA</div><div class="rm-val green" id="r-zap-dif">—</div><div style="font-family:var(--mono);font-size:8px;color:var(--text3);">MM</div></div>
+        </div>
+      </div>
+
+      <div class="plantilla-table-wrap" style="margin-top:10px;">
+        <table class="plantilla-table">
+          <thead><tr><th>PT</th><th>GRADOS</th><th>CORTE MM</th><th>POSICIÓN</th></tr></thead>
+          <tbody id="zap-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="info-box" style="margin-top:10px;">
+        <div class="info-box-lbl">NOTA DE TALLER</div>
+        <div id="zap-instrucciones" class="info-box-txt">El zapato combina la curva del codo con la curva del colector. Introduce los datos y genera la tabla.</div>
+      </div>
+      <button class="btn-calc" onclick="calcZapato()">▶&ensp;GENERAR PLANTILLA</button>
+    </div>
+
+    <div class="bottom-pad"></div>
+  </div>
+
+  <!-- ═══ TAB 5 · TUBERÍAS ═══ -->
+  <div class="tab-panel" id="tab-tuberias">
+    <div class="sec-title">CATÁLOGO INOX</div>
+    <div class="pipe-hero">
+      <svg class="pipe-hero-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="50" cy="50" r="45" stroke="#00d4ff" stroke-width="4" fill="none"/>
+        <circle cx="50" cy="50" r="32" stroke="#00d4ff" stroke-width="2" fill="none" opacity="0.5"/>
+        <circle cx="50" cy="50" r="18" stroke="#00d4ff" stroke-width="2" fill="rgba(0,212,255,0.1)"/>
+        <line x1="5" y1="50" x2="95" y2="50" stroke="#00d4ff" stroke-width="1" opacity="0.3"/>
+        <line x1="50" y1="5" x2="50" y2="95" stroke="#00d4ff" stroke-width="1" opacity="0.3"/>
+        <circle cx="50" cy="5" r="3" fill="#00d4ff"/><circle cx="50" cy="95" r="3" fill="#00d4ff"/>
+        <circle cx="5" cy="50" r="3" fill="#00d4ff"/><circle cx="95" cy="50" r="3" fill="#00d4ff"/>
+      </svg>
+      <div class="pipe-hero-label">NORMA DIN EN 10217-7 / ASTM A312</div>
+      <div class="pipe-hero-val">ACERO INOX</div>
+      <div class="pipe-stats-row">
+        <div class="pipe-stat"><div class="ps-val">304</div><div class="ps-lbl">AISI</div></div>
+        <div class="pipe-stat"><div class="ps-val">316L</div><div class="ps-lbl">AISI</div></div>
+        <div class="pipe-stat"><div class="ps-val">7.93</div><div class="ps-lbl">G/CM³</div></div>
+      </div>
+    </div>
+    <input type="text" class="pipe-search" id="pipe-search" placeholder="🔍  Buscar DN, Ø ext, pulgadas..." oninput="filterPipes()">
+    <div class="chip-row">
+      <button class="chip on" onclick="setSerie('all',this)">TODOS</button>
+      <button class="chip" onclick="setSerie('5S',this)">SERIE 5S</button>
+      <button class="chip" onclick="setSerie('10S',this)">SERIE 10S</button>
+      <button class="chip" onclick="setSerie('40S',this)">SCH 40S</button>
+      <button class="chip" onclick="setSerie('80S',this)">SCH 80S</button>
+    </div>
+    <div class="pipe-table-wrap">
+      <table class="pipe-table">
+        <thead><tr><th>DN / NPS</th><th>Ø EXT</th><th>ESP</th><th>SERIE</th><th>KG/M</th></tr></thead>
+        <tbody id="pipe-tbody"></tbody>
+      </table>
+    </div>
+    <div class="bottom-pad"></div>
+  </div>
+
+  <!-- ═══ TAB 6 · MÁS CÁLCULOS ═══ -->
+  <div class="tab-panel" id="tab-conversor">
+    <div class="sec-title">MÁS CÁLCULOS</div>
+
+    <!-- REDUCCIÓN CÓNICA -->
+    <div class="card c-green">
+      <div class="card-title"><span class="ct-dot"></span>REDUCCIÓN CÓNICA</div>
+      <div class="red-type-row">
+        <button class="red-type-btn on" id="red-conc-btn" onclick="setRedTipo('concentrica')">⬤ CONCÉNTRICA</button>
+        <button class="red-type-btn" id="red-exc-btn" onclick="setRedTipo('excentrica')">◑ EXCÉNTRICA</button>
+      </div>
+      <div class="red-diagram"><svg id="red-svg" viewBox="0 0 300 100" xmlns="http://www.w3.org/2000/svg">
+        <rect width="300" height="100" fill="#07090c"/>
+        <line x1="10" y1="50" x2="50" y2="50" stroke="#00ff88" stroke-width="4"/>
+        <path d="M50,20 L200,35 L200,65 L50,80 Z" fill="rgba(0,255,136,0.07)" stroke="#00ff88" stroke-width="1.5"/>
+        <line x1="200" y1="35" x2="280" y2="35" stroke="#00ff88" stroke-width="4"/>
+        <line x1="200" y1="65" x2="280" y2="65" stroke="#00ff88" stroke-width="4"/>
+        <text x="5" y="18" font-family="monospace" font-size="8" fill="#00ff88">Ø1</text>
+        <text x="285" y="33" font-family="monospace" font-size="8" fill="#00ff88">Ø2</text>
+      </svg></div>
+      <div class="field"><span class="field-lbl">Ø MAYOR — EXTREMO GRANDE (MM)</span><input type="number" id="red-d1" class="field-inp" value="114.3" inputmode="decimal"></div>
+      <div class="field"><span class="field-lbl">Ø MENOR — EXTREMO PEQUEÑO (MM)</span><input type="number" id="red-d2" class="field-inp" value="60.3" inputmode="decimal"></div>
+      <div class="field"><span class="field-lbl">LONGITUD COMERCIAL (MM)</span><input type="number" id="red-lon" class="field-inp" value="150" inputmode="decimal"></div>
+      <div class="res-box">
+        <div class="res-lbl">GEOMETRÍA DE LA REDUCCIÓN</div>
+        <div class="res-grid-3" style="margin-top:6px;">
+          <div class="res-mini"><div class="rm-lbl">ÁNGULO CONO</div><div class="rm-val green" id="r-red-ang">—</div><div style="font-family:var(--mono);font-size:8px;color:var(--text3);">GRADOS</div></div>
+          <div class="res-mini"><div class="rm-lbl">GENERATRIZ</div><div class="rm-val green" id="r-red-gen">—</div><div style="font-family:var(--mono);font-size:8px;color:var(--text3);">MM</div></div>
+          <div class="res-mini" id="red-exc-res" style="display:none;"><div class="rm-lbl">OFFSET EXC.</div><div class="rm-val orange" id="r-red-exc">—</div><div style="font-family:var(--mono);font-size:8px;color:var(--text3);">MM</div></div>
+        </div>
+        <div class="res-grid-3" style="margin-top:6px;">
+          <div class="res-mini"><div class="rm-lbl">RADIO R (grande)</div><div class="rm-val cyan" id="r-red-R">—</div><div style="font-family:var(--mono);font-size:8px;color:var(--text3);">MM</div></div>
+          <div class="res-mini"><div class="rm-lbl">RADIO r (pequeño)</div><div class="rm-val cyan" id="r-red-r">—</div><div style="font-family:var(--mono);font-size:8px;color:var(--text3);">MM</div></div>
+          <div class="res-mini"><div class="rm-lbl">ÁNGULO SECTOR</div><div class="rm-val orange" id="r-red-sector">—</div><div style="font-family:var(--mono);font-size:8px;color:var(--text3);">GRADOS</div></div>
+        </div>
+      </div>
+      <button class="btn-calc" onclick="calcReduccion()">▶&ensp;CALCULAR GEOMETRÍA</button>
+    </div>
+
+    <!-- CORTE DE REDUCCIÓN COMERCIAL -->
+    <div class="card c-orange">
+      <div class="card-flange">✂</div>
+      <div class="card-title"><span class="ct-dot"></span>CORTE DE REDUCCIÓN COMERCIAL</div>
+      <p style="font-family:var(--mono);font-size:9px;color:var(--text3);margin-bottom:12px;line-height:1.6;">
+        Tengo una reducción comercial de Ø1 a Ø2. Quiero cortarla para obtener un Ø intermedio, ya sea por el extremo grande o por el pequeño.
+      </p>
+      <div class="field"><span class="field-lbl">Ø GRANDE DE LA REDUCCIÓN COMERCIAL (MM)</span><input type="number" id="rc-d1" class="field-inp" value="114.3" inputmode="decimal"></div>
+      <div class="field"><span class="field-lbl">Ø PEQUEÑO DE LA REDUCCIÓN COMERCIAL (MM)</span><input type="number" id="rc-d2" class="field-inp" value="60.3" inputmode="decimal"></div>
+      <div class="field"><span class="field-lbl">LONGITUD TOTAL COMERCIAL (MM)</span><input type="number" id="rc-lon" class="field-inp" value="150" inputmode="decimal"></div>
+
+      <div style="background:var(--s2);border:1px solid var(--bdr);border-radius:10px;padding:12px;margin-bottom:10px;">
+        <div style="font-family:var(--mono);font-size:8px;color:var(--orange);letter-spacing:2px;margin-bottom:10px;">CORTE POR EL EXTREMO GRANDE — reducir Ø1</div>
+        <div class="field"><span class="field-lbl">Ø GRANDE DESEADO TRAS EL CORTE (MM)</span><input type="number" id="rc-d1new" class="field-inp" value="88.9" inputmode="decimal" style="font-size:16px;"></div>
+        <div class="res-box" style="margin-top:8px;">
+          <div class="res-lbl">CORTAR A (desde extremo grande)</div>
+          <div class="res-val" id="r-rc-corte1" style="font-size:24px;color:var(--orange);">—</div>
+          <div class="res-unit">MM DESDE EL EXTREMO GRANDE</div>
+        </div>
+        <div class="res-box" style="margin-top:8px;">
+          <div class="res-lbl">LONGITUD RESTANTE</div>
+          <div class="res-val" id="r-rc-resto1" style="font-size:20px;color:var(--text2);">—</div>
+          <div class="res-unit">MM DE REDUCCIÓN APROVECHABLE</div>
+        </div>
+      </div>
+
+      <div style="background:var(--s2);border:1px solid var(--bdr);border-radius:10px;padding:12px;margin-bottom:10px;">
+        <div style="font-family:var(--mono);font-size:8px;color:var(--cyan);letter-spacing:2px;margin-bottom:10px;">CORTE POR EL EXTREMO PEQUEÑO — aumentar Ø2</div>
+        <div class="field"><span class="field-lbl">Ø PEQUEÑO DESEADO TRAS EL CORTE (MM)</span><input type="number" id="rc-d2new" class="field-inp" value="76.1" inputmode="decimal" style="font-size:16px;"></div>
+        <div class="res-box" style="margin-top:8px;">
+          <div class="res-lbl">CORTAR A (desde extremo pequeño)</div>
+          <div class="res-val" id="r-rc-corte2" style="font-size:24px;color:var(--cyan);">—</div>
+          <div class="res-unit">MM DESDE EL EXTREMO PEQUEÑO</div>
+        </div>
+        <div class="res-box" style="margin-top:8px;">
+          <div class="res-lbl">LONGITUD RESTANTE</div>
+          <div class="res-val" id="r-rc-resto2" style="font-size:20px;color:var(--text2);">—</div>
+          <div class="res-unit">MM DE REDUCCIÓN APROVECHABLE</div>
+        </div>
+      </div>
+
+      <div class="info-box">
+        <div class="info-box-lbl">CÓMO LEER ESTOS RESULTADOS</div>
+        <div id="rc-instrucciones" class="info-box-txt">Introduce los diámetros y longitud de la reducción comercial, luego el Ø deseado en cada extremo, y pulsa CALCULAR.</div>
+      </div>
+      <button class="btn-calc" onclick="calcCorteReduccion()">▶&ensp;CALCULAR CORTES</button>
+    </div>
+
+    <!-- NIPLE ENTRE BRIDAS -->
+    <div class="card c-orange">
+      <div class="card-title"><span class="ct-dot"></span>NIPLE ENTRE BRIDAS</div>
+      <div class="brida-diagram"><svg viewBox="0 0 300 90" xmlns="http://www.w3.org/2000/svg">
+        <rect width="300" height="90" fill="#07090c"/>
+        <rect x="10" y="20" width="14" height="50" rx="2" fill="rgba(255,123,0,0.15)" stroke="#ff7b00" stroke-width="1.5"/>
+        <circle cx="17" cy="26" r="2" fill="#ff7b00"/><circle cx="17" cy="64" r="2" fill="#ff7b00"/>
+        <line x1="24" y1="30" x2="24" y2="60" stroke="#ff7b00" stroke-width="2"/>
+        <rect x="24" y="35" width="240" height="20" rx="0" fill="rgba(255,123,0,0.07)" stroke="#ff7b00" stroke-width="1"/>
+        <line x1="264" y1="30" x2="264" y2="60" stroke="#ff7b00" stroke-width="2"/>
+        <rect x="264" y="20" width="14" height="50" rx="2" fill="rgba(255,123,0,0.15)" stroke="#ff7b00" stroke-width="1.5"/>
+        <circle cx="271" cy="26" r="2" fill="#ff7b00"/><circle cx="271" cy="64" r="2" fill="#ff7b00"/>
+        <line x1="24" y1="8" x2="264" y2="8" stroke="#ff7b00" stroke-width="1" opacity="0.4"/>
+        <line x1="24" y1="5" x2="24" y2="11" stroke="#ff7b00" stroke-width="1" opacity="0.6"/>
+        <line x1="264" y1="5" x2="264" y2="11" stroke="#ff7b00" stroke-width="1" opacity="0.6"/>
+        <text x="144" y="6" font-family="monospace" font-size="8" fill="#ff7b00" text-anchor="middle" opacity="0.7">CARA A CARA</text>
+        <text x="144" y="48" font-family="monospace" font-size="9" fill="#ff7b00" text-anchor="middle" opacity="0.5">NIPLE</text>
+      </svg></div>
+      <div class="field"><span class="field-lbl">DISTANCIA CARA A CARA (MM)</span><input type="number" id="nb-cac" class="field-inp" value="500" inputmode="decimal"></div>
+      <div class="field"><span class="field-lbl">ALTURA DE BRIDA 1 (MM)</span><input type="number" id="nb-b1" class="field-inp" value="18" inputmode="decimal"></div>
+      <div class="field"><span class="field-lbl">ALTURA DE BRIDA 2 (MM)</span><input type="number" id="nb-b2" class="field-inp" value="18" inputmode="decimal"></div>
+      <div class="res-box">
+        <button class="copy-btn" onclick="copyVal('r-nb-niple','MM',this)">COPIAR</button>
+        <div class="res-lbl">LONGITUD DE NIPLE</div>
+        <div class="res-val" id="r-nb-niple">—</div>
+        <div class="res-unit">MILÍMETROS</div>
+      </div>
+      <button class="btn-calc" onclick="calcNipleBridas()">▶&ensp;CALCULAR</button>
+    </div>
+
+    <!-- VOLUMEN INTERIOR -->
+    <div class="card c-cyan">
+      <div class="card-title"><span class="ct-dot"></span>VOLUMEN INTERIOR</div>
+      <div class="field"><span class="field-lbl">DIÁMETRO Ø EXTERIOR (MM)</span><input type="number" id="vol-d" class="field-inp" value="60.3" inputmode="decimal"></div>
+      <div class="field"><span class="field-lbl">ESPESOR DE PARED (MM)</span><input type="number" id="vol-e" class="field-inp" value="3.91" inputmode="decimal"></div>
+      <div class="field"><span class="field-lbl">LONGITUD DE TRAMO (MM)</span><input type="number" id="vol-l" class="field-inp" value="1000" inputmode="decimal"></div>
+      <div class="res-box">
+        <div class="res-lbl">RESULTADOS</div>
+        <div class="res-grid-3" style="margin-top:6px;">
+          <div class="res-mini"><div class="rm-lbl">Ø INTERIOR</div><div class="rm-val cyan" id="r-vol-di">—</div><div style="font-family:var(--mono);font-size:8px;color:var(--text3);">MM</div></div>
+          <div class="res-mini"><div class="rm-lbl">L/METRO</div><div class="rm-val cyan" id="r-vol-lm">—</div><div style="font-family:var(--mono);font-size:8px;color:var(--text3);">LITROS</div></div>
+          <div class="res-mini"><div class="rm-lbl">TOTAL</div><div class="rm-val orange" id="r-vol-tot">—</div><div style="font-family:var(--mono);font-size:8px;color:var(--text3);">LITROS</div></div>
+        </div>
+      </div>
+      <button class="btn-calc" onclick="calcVolumen()">▶&ensp;CALCULAR</button>
+    </div>
+
+    <div class="sec-title" style="margin-top:6px;">CONVERSIÓN DE UNIDADES</div>
+
+    <!-- MM ↔ PULGADAS -->
+    <div class="card c-cyan">
+      <div class="card-title"><span class="ct-dot"></span>MM ↔ PULGADAS</div>
+      <div class="field"><span class="field-lbl">MILÍMETROS (MM)</span><input type="number" id="c-mm" class="field-inp" placeholder="0.00" inputmode="decimal" oninput="mm2in()"></div>
+      <div class="res-box"><div class="res-lbl">RESULTADO EN PULGADAS</div><div class="res-val" id="r-mm-in" style="font-size:24px;">—</div><div class="res-unit">INCHES</div></div>
+      <div style="height:10px;"></div>
+      <div class="field"><span class="field-lbl">PULGADAS (IN)</span><input type="number" id="c-in" class="field-inp" placeholder="0.00" inputmode="decimal" oninput="in2mm()"></div>
+      <div class="res-box"><div class="res-lbl">RESULTADO EN MILÍMETROS</div><div class="res-val" id="r-in-mm" style="font-size:24px;">—</div><div class="res-unit">MM</div></div>
+      <div style="margin-top:14px;">
+        <span class="field-lbl" style="margin-bottom:8px;display:block;">FRACCIONES RÁPIDAS</span>
+        <div class="conv-grid">
+          <button class="conv-btn" onclick="setIn(0.25)">¼" → 6.35 mm</button>
+          <button class="conv-btn" onclick="setIn(0.5)">½" → 12.70 mm</button>
+          <button class="conv-btn" onclick="setIn(0.75)">¾" → 19.05 mm</button>
+          <button class="conv-btn" onclick="setIn(1)">1" → 25.40 mm</button>
+          <button class="conv-btn" onclick="setIn(1.25)">1¼" → 31.75 mm</button>
+          <button class="conv-btn" onclick="setIn(1.5)">1½" → 38.10 mm</button>
+          <button class="conv-btn" onclick="setIn(2)">2" → 50.80 mm</button>
+          <button class="conv-btn" onclick="setIn(2.5)">2½" → 63.50 mm</button>
+          <button class="conv-btn" onclick="setIn(3)">3" → 76.20 mm</button>
+          <button class="conv-btn" onclick="setIn(4)">4" → 101.60 mm</button>
+          <button class="conv-btn" onclick="setIn(5)">5" → 127.00 mm</button>
+          <button class="conv-btn" onclick="setIn(6)">6" → 152.40 mm</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- °C ↔ °F -->
+    <div class="card c-red">
+      <div class="card-title"><span class="ct-dot"></span>°C ↔ °F TEMPERATURA</div>
+      <div class="field"><span class="field-lbl">CELSIUS (°C)</span><input type="number" id="c-cel" class="field-inp" placeholder="0" inputmode="decimal" oninput="c2f()"></div>
+      <div class="res-box"><div class="res-lbl">FAHRENHEIT</div><div class="res-val" id="r-c-f" style="font-size:24px;">—</div><div class="res-unit">°F</div></div>
+      <div style="height:10px;"></div>
+      <div class="field"><span class="field-lbl">FAHRENHEIT (°F)</span><input type="number" id="c-fahr" class="field-inp" placeholder="0" inputmode="decimal" oninput="f2c()"></div>
+      <div class="res-box"><div class="res-lbl">CELSIUS</div><div class="res-val" id="r-f-c" style="font-size:24px;">—</div><div class="res-unit">°C</div></div>
+    </div>
+
+    <!-- PRESIÓN -->
+    <div class="card c-orange">
+      <div class="card-title"><span class="ct-dot"></span>CONVERSOR DE PRESIÓN</div>
+      <div class="field"><span class="field-lbl">VALOR EN BAR</span><input type="number" id="c-bar" class="field-inp" placeholder="0.00" inputmode="decimal" oninput="convBar()"></div>
+      <div class="res-box">
+        <div class="res-lbl">EQUIVALENCIAS</div>
+        <div class="pres-grid">
+          <div class="pres-card"><div class="pres-lbl">PSI</div><div class="pres-val" id="r-psi">—</div></div>
+          <div class="pres-card"><div class="pres-lbl">KPA</div><div class="pres-val" id="r-kpa">—</div></div>
+          <div class="pres-card"><div class="pres-lbl">ATM</div><div class="pres-val" id="r-atm">—</div></div>
+          <div class="pres-card"><div class="pres-lbl">MPa</div><div class="pres-val" id="r-mpa">—</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-pad"></div>
+  </div>
+
+  <!-- ═══ TAB 7 · LONGITUD DE CUERDA ═══ -->
+  <div class="tab-panel" id="tab-cuerda">
+    <div class="sec-title">LONGITUD DE CUERDA IGUAL</div>
+
+    <div class="card c-purple" style="padding:12px;">
+      <div class="card-title"><span class="ct-dot"></span>VISUALIZACIÓN INTERACTIVA</div>
+      <div style="position:relative;background:var(--bg);border:1px solid var(--bdr);border-radius:10px;overflow:hidden;aspect-ratio:1;margin-bottom:10px;">
+        <canvas id="cuerda-canvas" style="display:block;width:100%;height:100%;cursor:crosshair;touch-action:none;"></canvas>
+      </div>
+      <p style="font-family:var(--mono);font-size:9px;color:var(--text3);text-align:center;letter-spacing:1px;">TOCA EL CÍRCULO PARA TRAZAR CUERDAS DE IGUAL LONGITUD</p>
+    </div>
+
+    <div class="card c-purple">
+      <div class="card-title"><span class="ct-dot"></span>PARÁMETROS</div>
+      <div class="field">
+        <span class="field-lbl">RADIO R (MM)</span>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <input type="range" id="cuerda-r-slider" min="40" max="140" value="100"
+            style="-webkit-appearance:none;flex:1;height:3px;background:var(--bdr2);outline:none;cursor:pointer;border-radius:2px;"
+            oninput="cuerdaUpdateSliders()">
+          <span id="cuerda-r-val" style="font-family:var(--mono);font-size:14px;color:var(--purple);min-width:36px;text-align:right;">100</span>
+        </div>
+      </div>
+      <div class="field">
+        <span class="field-lbl">LONGITUD CUERDA L (MM)</span>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <input type="range" id="cuerda-l-slider" min="1" max="199" value="100"
+            style="-webkit-appearance:none;flex:1;height:3px;background:var(--bdr2);outline:none;cursor:pointer;border-radius:2px;"
+            oninput="cuerdaUpdateSliders()">
+          <span id="cuerda-l-val" style="font-family:var(--mono);font-size:14px;color:var(--cyan);min-width:36px;text-align:right;">100</span>
+        </div>
+      </div>
+      <button class="btn-calc" onclick="cuerdaClear()">✕ LIMPIAR CUERDAS</button>
+    </div>
+
+    <div class="card c-purple">
+      <div class="card-title"><span class="ct-dot"></span>DATOS GEOMÉTRICOS</div>
+      <div class="res-grid-3">
+        <div class="res-mini"><div class="rm-lbl">RADIO R</div><div class="rm-val purple" id="cuerda-res-r">100</div><div style="font-family:var(--mono);font-size:8px;color:var(--text3);">MM</div></div>
+        <div class="res-mini"><div class="rm-lbl">CUERDA L</div><div class="rm-val cyan" id="cuerda-res-l">100</div><div style="font-family:var(--mono);font-size:8px;color:var(--text3);">MM</div></div>
+        <div class="res-mini"><div class="rm-lbl">DIST. CENTRO d</div><div class="rm-val green" id="cuerda-res-d">—</div><div style="font-family:var(--mono);font-size:8px;color:var(--text3);">MM</div></div>
+      </div>
+      <div class="res-grid-3" style="margin-top:8px;">
+        <div class="res-mini"><div class="rm-lbl">ÁNGULO CENTRAL</div><div class="rm-val orange" id="cuerda-res-ang">—</div><div style="font-family:var(--mono);font-size:8px;color:var(--text3);">GRADOS</div></div>
+        <div class="res-mini"><div class="rm-lbl">FLECHA h</div><div class="rm-val orange" id="cuerda-res-h">—</div><div style="font-family:var(--mono);font-size:8px;color:var(--text3);">MM</div></div>
+        <div class="res-mini"><div class="rm-lbl">CUERDAS</div><div class="rm-val purple" id="cuerda-res-n">0</div><div style="font-family:var(--mono);font-size:8px;color:var(--text3);">TRAZADAS</div></div>
+      </div>
+      <div class="info-box" style="margin-top:10px;">
+        <div class="info-box-lbl">FÓRMULAS</div>
+        <div class="info-box-txt" style="line-height:2;">
+          d = √(R² − L²/4) &nbsp;·&nbsp; distancia centro → cuerda<br>
+          2α = 2·arcsin(L / 2R) &nbsp;·&nbsp; ángulo central<br>
+          h = R − d &nbsp;·&nbsp; flecha de la cuerda<br>
+          <span style="color:var(--purple);">Cuerdas iguales ↔ equidistantes del centro</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card c-purple">
+      <div class="card-title"><span class="ct-dot"></span>CUERDAS TRAZADAS</div>
+      <div id="cuerda-list" style="display:flex;flex-direction:column;gap:6px;max-height:180px;overflow-y:auto;">
+        <div style="font-family:var(--mono);font-size:10px;color:var(--text3);text-align:center;padding:8px;">Sin cuerdas — toca el círculo</div>
+      </div>
+    </div>
+
+    <div class="bottom-pad"></div>
+  </div>
+
+  <!-- ═══ TAB 8 · CUERDA Y ARCO DE CÍRCULO ═══ -->
+  <div class="tab-panel" id="tab-arco">
+    <div class="sec-title">CUERDA Y ARCO DE CÍRCULO</div>
+
+    <!-- Diagrama SVG -->
+    <div class="diag-box">
+      <svg id="arco-svg" viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
+        <rect width="320" height="200" fill="#07090c"/>
+        <!-- Círculo completo tenue -->
+        <circle cx="160" cy="140" r="110" fill="none" stroke="rgba(192,132,252,0.15)" stroke-width="1" stroke-dasharray="4,4"/>
+        <!-- Arco activo -->
+        <path id="arco-path" d="" fill="none" stroke="#c084fc" stroke-width="2.5"/>
+        <!-- Cuerda -->
+        <line id="arco-chord" x1="70" y1="90" x2="250" y2="90" stroke="#00d4ff" stroke-width="2"/>
+        <!-- Flecha h -->
+        <line id="arco-flecha-line" x1="160" y1="90" x2="160" y2="30" stroke="#ff7b00" stroke-width="1.5" stroke-dasharray="3,3"/>
+        <circle id="arco-flecha-dot" cx="160" cy="30" r="3" fill="#ff7b00"/>
+        <!-- Radio R izquierda -->
+        <line id="arco-r1" x1="160" y1="140" x2="70" y2="90" stroke="rgba(0,255,136,0.4)" stroke-width="1" stroke-dasharray="3,4"/>
+        <!-- Radio R derecha -->
+        <line id="arco-r2" x1="160" y1="140" x2="250" y2="90" stroke="rgba(0,255,136,0.4)" stroke-width="1" stroke-dasharray="3,4"/>
+        <!-- Centro -->
+        <circle cx="160" cy="140" r="3" fill="#00ff88"/>
+        <!-- Etiquetas -->
+        <text x="160" y="88" font-family="Share Tech Mono,monospace" font-size="9" fill="#00d4ff" text-anchor="middle" dy="-4">L (CUERDA)</text>
+        <text x="174" y="60" font-family="Share Tech Mono,monospace" font-size="9" fill="#ff7b00" text-anchor="start">h</text>
+        <text x="100" y="122" font-family="Share Tech Mono,monospace" font-size="9" fill="#00ff88" text-anchor="middle">R</text>
+        <text id="arco-arc-label" x="160" y="22" font-family="Share Tech Mono,monospace" font-size="9" fill="#c084fc" text-anchor="middle">s (ARCO)</text>
+        <!-- Ángulo 2α -->
+        <path id="arco-angle-arc" d="M 160 140 m 18 0 a 18 18 0 0 0 -9 -15.6" fill="none" stroke="rgba(255,123,0,0.5)" stroke-width="1"/>
+        <text x="163" y="132" font-family="Share Tech Mono,monospace" font-size="8" fill="#ff7b00" text-anchor="start">2α</text>
+      </svg>
+    </div>
+
+    <!-- Modo de entrada -->
+    <div class="card c-purple">
+      <div class="card-title"><span class="ct-dot"></span>DATOS CONOCIDOS</div>
+      <p style="font-family:var(--mono);font-size:9px;color:var(--text3);margin-bottom:12px;line-height:1.7;letter-spacing:0.5px;">
+        Introduce DOS valores cualesquiera y pulsa CALCULAR. Se obtendrán todos los demás.
+      </p>
+
+      <!-- Selector de par de entradas -->
+      <div style="margin-bottom:12px;">
+        <span class="field-lbl">¿QUÉ DATOS CONOCES?</span>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;" id="arco-mode-grid">
+          <button class="tipo-btn on" id="arco-m0" onclick="arcoSetMode(0,this)">R + L<br><span style="font-size:8px;font-weight:400;opacity:0.7;">radio + cuerda</span></button>
+          <button class="tipo-btn" id="arco-m1" onclick="arcoSetMode(1,this)">R + α<br><span style="font-size:8px;font-weight:400;opacity:0.7;">radio + ángulo</span></button>
+          <button class="tipo-btn" id="arco-m2" onclick="arcoSetMode(2,this)">R + h<br><span style="font-size:8px;font-weight:400;opacity:0.7;">radio + flecha</span></button>
+          <button class="tipo-btn" id="arco-m3" onclick="arcoSetMode(3,this)">L + h<br><span style="font-size:8px;font-weight:400;opacity:0.7;">cuerda + flecha</span></button>
+          <button class="tipo-btn" id="arco-m4" onclick="arcoSetMode(4,this)">R + s<br><span style="font-size:8px;font-weight:400;opacity:0.7;">radio + arco</span></button>
+          <button class="tipo-btn" id="arco-m5" onclick="arcoSetMode(5,this)">L + α<br><span style="font-size:8px;font-weight:400;opacity:0.7;">cuerda + ángulo</span></button>
+        </div>
+      </div>
+
+      <!-- Campos de entrada dinámicos -->
+      <div id="arco-input-a" class="field">
+        <span class="field-lbl" id="arco-lbl-a">RADIO R (MM)</span>
+        <input type="number" id="arco-val-a" class="field-inp" value="150" inputmode="decimal" oninput="arcoCalc()">
+      </div>
+      <div id="arco-input-b" class="field">
+        <span class="field-lbl" id="arco-lbl-b">CUERDA L (MM)</span>
+        <input type="number" id="arco-val-b" class="field-inp" value="200" inputmode="decimal" oninput="arcoCalc()">
+      </div>
+
+      <button class="btn-calc" onclick="arcoCalc()">▶&ensp;CALCULAR TODO</button>
+    </div>
+
+    <!-- Resultados -->
+    <div class="card c-purple">
+      <div class="card-title"><span class="ct-dot"></span>RESULTADOS COMPLETOS</div>
+
+      <div class="res-grid-3">
+        <div class="res-mini"><div class="rm-lbl">RADIO R</div><div class="rm-val purple" id="arco-r-r">—</div><div style="font-family:var(--mono);font-size:8px;color:var(--text3);">MM</div></div>
+        <div class="res-mini"><div class="rm-lbl">CUERDA L</div><div class="rm-val cyan" id="arco-r-l">—</div><div style="font-family:var(--mono);font-size:8px;color:var(--text3);">MM</div></div>
+        <div class="res-mini"><div class="rm-lbl">ARCO s</div><div class="rm-val purple" id="arco-r-s">—</div><div style="font-family:var(--mono);font-size:8px;color:var(--text3);">MM</div></div>
+      </div>
+      <div class="res-grid-3" style="margin-top:8px;">
+        <div class="res-mini"><div class="rm-lbl">FLECHA h</div><div class="rm-val orange" id="arco-r-h">—</div><div style="font-family:var(--mono);font-size:8px;color:var(--text3);">MM</div></div>
+        <div class="res-mini"><div class="rm-lbl">ÁNGULO 2α</div><div class="rm-val orange" id="arco-r-ang">—</div><div style="font-family:var(--mono);font-size:8px;color:var(--text3);">GRADOS</div></div>
+        <div class="res-mini"><div class="rm-lbl">DIST. CENTRO d</div><div class="rm-val green" id="arco-r-d">—</div><div style="font-family:var(--mono);font-size:8px;color:var(--text3);">MM</div></div>
+      </div>
+      <div class="res-grid-3" style="margin-top:8px;">
+        <div class="res-mini"><div class="rm-lbl">ÁREA SEGMENTO</div><div class="rm-val cyan" id="arco-r-area">—</div><div style="font-family:var(--mono);font-size:8px;color:var(--text3);">MM²</div></div>
+        <div class="res-mini"><div class="rm-lbl">Ø CÍRCULO</div><div class="rm-val purple" id="arco-r-diam">—</div><div style="font-family:var(--mono);font-size:8px;color:var(--text3);">MM</div></div>
+        <div class="res-mini"><div class="rm-lbl">SEMIANG. α</div><div class="rm-val orange" id="arco-r-alpha">—</div><div style="font-family:var(--mono);font-size:8px;color:var(--text3);">GRADOS</div></div>
+      </div>
+
+      <div class="info-box" style="margin-top:10px;">
+        <div class="info-box-lbl">NOTA DE TALLER</div>
+        <div id="arco-nota" class="info-box-txt" style="line-height:1.9;">Introduce dos parámetros y pulsa CALCULAR.</div>
+      </div>
+    </div>
+
+    <!-- Referencia de fórmulas -->
+    <div class="card c-purple">
+      <div class="card-title"><span class="ct-dot"></span>FÓRMULAS DE REFERENCIA</div>
+      <div class="info-box-txt" style="line-height:2.2;font-size:10px;">
+        <span style="color:var(--cyan);">L</span> = 2R · sin(α) &nbsp;·&nbsp; cuerda<br>
+        <span style="color:var(--purple);">s</span> = R · 2α<sub>rad</sub> &nbsp;·&nbsp; longitud de arco<br>
+        <span style="color:var(--orange);">h</span> = R − R·cos(α) &nbsp;·&nbsp; flecha / sagitta<br>
+        <span style="color:var(--green);">d</span> = R·cos(α) &nbsp;·&nbsp; apotema (dist. centro)<br>
+        <span style="color:var(--cyan);">A</span> = R²·(α−sin(α)·cos(α)) &nbsp;·&nbsp; área segmento
+      </div>
+    </div>
+
+    <div class="bottom-pad"></div>
+  </div>
+
+  <!-- ═══ TAB 9 · DIVISIÓN DE CUERDA ═══ -->
+  <div class="tab-panel" id="tab-divcuerda">
+    <div class="sec-title">DIVISIÓN DE CUERDA</div>
+
+    <!-- Diagrama SVG dinámico -->
+    <div class="diag-box">
+      <svg id="div-svg" viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg">
+        <rect width="320" height="220" fill="#07090c"/>
+        <!-- Círculo tenue -->
+        <circle id="div-circle" cx="160" cy="200" r="130" fill="none" stroke="rgba(192,132,252,0.18)" stroke-width="1" stroke-dasharray="3,4"/>
+        <!-- Relleno segmento -->
+        <path id="div-segment-fill" d="" fill="rgba(0,212,255,0.04)" stroke="none"/>
+        <!-- Arco activo -->
+        <path id="div-arc-path" d="" fill="none" stroke="#c084fc" stroke-width="2.5"/>
+        <!-- Cuerda principal -->
+        <line id="div-chord-line" x1="60" y1="80" x2="260" y2="80" stroke="#00d4ff" stroke-width="2"/>
+        <!-- Centro -->
+        <circle id="div-center-dot" cx="160" cy="200" r="3" fill="#00ff88"/>
+        <!-- Puntos de división (generados por JS) -->
+        <g id="div-points-g"></g>
+        <!-- Líneas de división hacia el arco -->
+        <g id="div-radii-g"></g>
+        <!-- Etiqueta paso -->
+        <text id="div-step-label" x="160" y="210" font-family="Share Tech Mono,monospace" font-size="9" fill="#ff7b00" text-anchor="middle"></text>
+      </svg>
+    </div>
+
+    <!-- Modo de cálculo -->
+    <div class="card c-cyan">
+      <div class="card-title"><span class="ct-dot"></span>MODO DE DIVISIÓN</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:14px;">
+        <button class="tipo-btn on" id="divm-0" onclick="divSetMode(0,this)" style="border-color:var(--cyan);color:var(--cyan);background:var(--cyandim);">
+          CUERDA<br><span style="font-size:8px;font-weight:400;opacity:0.7;">longitud L</span>
+        </button>
+        <button class="tipo-btn" id="divm-1" onclick="divSetMode(1,this)">
+          ARCO<br><span style="font-size:8px;font-weight:400;opacity:0.7;">long. arco s</span>
+        </button>
+        <button class="tipo-btn" id="divm-2" onclick="divSetMode(2,this)">
+          CÍRCULO<br><span style="font-size:8px;font-weight:400;opacity:0.7;">completo</span>
+        </button>
+      </div>
+
+      <!-- Campos dinámicos modo CUERDA -->
+      <div id="div-fields-cuerda">
+        <div class="field"><span class="field-lbl">LONGITUD DE CUERDA L (MM)</span><input type="number" id="div-L" class="field-inp" value="300" inputmode="decimal" oninput="divCalc()"></div>
+        <div class="field"><span class="field-lbl">RADIO DEL CÍRCULO R (MM)</span><input type="number" id="div-R-c" class="field-inp" value="200" inputmode="decimal" oninput="divCalc()"></div>
+      </div>
+      <!-- Campos modo ARCO -->
+      <div id="div-fields-arco" style="display:none;">
+        <div class="field"><span class="field-lbl">LONGITUD DE ARCO s (MM)</span><input type="number" id="div-s" class="field-inp" value="350" inputmode="decimal" oninput="divCalc()"></div>
+        <div class="field"><span class="field-lbl">RADIO DEL CÍRCULO R (MM)</span><input type="number" id="div-R-a" class="field-inp" value="200" inputmode="decimal" oninput="divCalc()"></div>
+      </div>
+      <!-- Campos modo CÍRCULO COMPLETO -->
+      <div id="div-fields-circ" style="display:none;">
+        <div class="field"><span class="field-lbl">RADIO DEL CÍRCULO R (MM)</span><input type="number" id="div-R-k" class="field-inp" value="200" inputmode="decimal" oninput="divCalc()"></div>
+      </div>
+
+      <div class="field">
+        <span class="field-lbl">NÚMERO DE DIVISIONES (N)</span>
+        <input type="number" id="div-N" class="field-inp" value="8" min="2" max="360" inputmode="numeric" oninput="divCalc()">
+      </div>
+
+      <button class="btn-calc" onclick="divCalc()">▶&ensp;CALCULAR DIVISIONES</button>
+    </div>
+
+    <!-- Resultados resumen -->
+    <div class="card c-cyan">
+      <div class="card-title"><span class="ct-dot"></span>RESULTADOS</div>
+      <div class="res-grid-3">
+        <div class="res-mini"><div class="rm-lbl">PASO CUERDA</div><div class="rm-val cyan" id="div-r-paso-c">—</div><div style="font-family:var(--mono);font-size:8px;color:var(--text3);">MM</div></div>
+        <div class="res-mini"><div class="rm-lbl">PASO ARCO</div><div class="rm-val purple" id="div-r-paso-a">—</div><div style="font-family:var(--mono);font-size:8px;color:var(--text3);">MM</div></div>
+        <div class="res-mini"><div class="rm-lbl">ÁNGULO/DIV</div><div class="rm-val orange" id="div-r-angdiv">—</div><div style="font-family:var(--mono);font-size:8px;color:var(--text3);">GRADOS</div></div>
+      </div>
+      <div class="res-grid-3" style="margin-top:8px;">
+        <div class="res-mini"><div class="rm-lbl">RADIO R</div><div class="rm-val cyan" id="div-r-R">—</div><div style="font-family:var(--mono);font-size:8px;color:var(--text3);">MM</div></div>
+        <div class="res-mini"><div class="rm-lbl">TOTAL L/s</div><div class="rm-val green" id="div-r-total">—</div><div style="font-family:var(--mono);font-size:8px;color:var(--text3);">MM</div></div>
+        <div class="res-mini"><div class="rm-lbl">N DIVISIONES</div><div class="rm-val cyan" id="div-r-N">—</div><div style="font-family:var(--mono);font-size:8px;color:var(--text3);">PARTES</div></div>
+      </div>
+      <div class="info-box" style="margin-top:10px;">
+        <div class="info-box-lbl">NOTA DE TALLER</div>
+        <div id="div-nota" class="info-box-txt" style="line-height:1.9;">Introduce los parámetros y pulsa CALCULAR.</div>
+      </div>
+    </div>
+
+    <!-- Tabla de puntos -->
+    <div class="card c-cyan">
+      <div class="card-title"><span class="ct-dot"></span>TABLA DE PUNTOS</div>
+      <p style="font-family:var(--mono);font-size:9px;color:var(--text3);margin-bottom:10px;line-height:1.6;letter-spacing:0.5px;">
+        Distancia acumulada desde el punto 0 (origen). En modo círculo completo la cuerda es la del paso entre puntos consecutivos.
+      </p>
+      <div class="inj-table-wrap">
+        <table class="inj-table" id="div-table">
+          <thead>
+            <tr>
+              <th>PT</th>
+              <th>CUERDA ACUM.</th>
+              <th>ARCO ACUM.</th>
+              <th>ÁNGULO ACUM.</th>
+            </tr>
+          </thead>
+          <tbody id="div-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Método de marcado -->
+    <div class="card c-cyan">
+      <div class="card-title"><span class="ct-dot"></span>MÉTODO DE MARCADO</div>
+      <div class="info-box-txt" style="line-height:2.2;font-size:10px;" id="div-metodo">
+        <span style="color:var(--cyan);">① Sobre la cuerda:</span> marca cada <strong id="div-m-paso-c" style="color:var(--cyan);">— mm</strong> desde el extremo.<br>
+        <span style="color:var(--purple);">② Sobre el arco:</span> enrolla una cinta y marca cada <strong id="div-m-paso-a" style="color:var(--purple);">— mm</strong>.<br>
+        <span style="color:var(--orange);">③ Con compás:</span> abre a <strong id="div-m-paso-c2" style="color:var(--cyan);">— mm</strong> y divide por pasos iguales.<br>
+        <span style="color:var(--green);">④ Verificación:</span> el último punto debe coincidir con el extremo.
+      </div>
+    </div>
+
+    <div class="bottom-pad"></div>
+  </div>
+
+</div>
+
+<script>
+'use strict';
+
+// ═══════════════════════════════════════════════════
+// UTILIDADES
+// ═══════════════════════════════════════════════════
+
+// Muestra feedback visual breve en el resultado cuando se calcula
+function flashResult(el) {
+  if (!el) return;
+  el.style.transition = 'opacity 0s';
+  el.style.opacity = '0.3';
+  requestAnimationFrame(() => {
+    el.style.transition = 'opacity 0.25s';
+    el.style.opacity = '1';
+  });
+}
+
+function showError(id, msg) {
+  const el = document.getElementById(id);
+  if (el) { el.textContent = msg; el.style.color = 'var(--red)'; }
+}
+function showOk(id, val, color) {
+  const el = document.getElementById(id);
+  if (el) { el.textContent = val; el.style.color = color || ''; flashResult(el); }
+}
+
+// copyVal — usa el botón desde el parámetro de evento explícito
+function copyVal(id, unit, btn) {
+  const val = document.getElementById(id).textContent;
+  if (val === '—' || val === 'ERROR' || val === '') return;
+  const txt = val + ' ' + unit;
+  navigator.clipboard.writeText(txt).catch(() => {
+    // fallback para navegadores sin clipboard API
+    const ta = document.createElement('textarea');
+    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+  });
+  btn.textContent = '✓ OK';
+  btn.classList.add('copied');
+  setTimeout(() => { btn.textContent = 'COPIAR'; btn.classList.remove('copied'); }, 1500);
+}
+
+// ═══════════════════════════════════════════════════
+// NAVEGACIÓN DE TABS
+// ═══════════════════════════════════════════════════
+function showTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+  // Scroll al top al cambiar de tab
+  document.querySelector('.content-area').scrollTop = 0;
+  // Reinicializar canvas de cuerda si es necesario
+  if (id === 'cuerda') {
+    if (!cuerdaCanvasInit) cuerdaInitCanvas();
+    else cuerdaDraw();
+  }
+  if (id === 'arco') arcoCalc();
+  if (id === 'divcuerda') divCalc();
+}
+
+// ═══════════════════════════════════════════════════
+// TAB 1 — CÁLCULOS BÁSICOS
+// ═══════════════════════════════════════════════════
+
+function calcBayoneta() {
+  const offset = +document.getElementById('offset').value || 0;
+  const avance = +document.getElementById('avance').value || 0;
+  const el = document.getElementById('r-bayoneta');
+
+  if (offset <= 0) { showError('r-bayoneta', '—'); return; }
+  if (avance < 0)  { showError('r-bayoneta', 'ERROR'); return; }
+
+  const hipo  = offset / Math.sin(Math.PI / 4);  // = offset × √2
+  const niple = hipo - avance * 2;
+
+  if (niple < 0) {
+    el.textContent = '⚠ AVANCE EXCESIVO';
+    el.style.color = 'var(--red)';
+    return;
+  }
+  showOk('r-bayoneta', niple.toFixed(2));
+}
+
+function calcCodo() {
+  const d   = +document.getElementById('diamCodo').value || 0;
+  const ang = +document.getElementById('angCodo').value  || 0;
+
+  if (d <= 0) { showError('r-codo-lomo','—'); showError('r-codo-int','—'); return; }
+  if (ang <= 0 || ang >= 180) {
+    showError('r-codo-lomo','ERROR'); showError('r-codo-int','—');
+    return;
+  }
+
+  const angR = ang * Math.PI / 180;
+  const lomo = (d / 2) * Math.tan(angR / 2);
+
+  if (!isFinite(lomo)) { showError('r-codo-lomo','ERROR'); showError('r-codo-int','—'); return; }
+
+  const lomoEl = document.getElementById('r-codo-lomo');
+  const intEl  = document.getElementById('r-codo-int');
+  lomoEl.textContent = lomo.toFixed(2); lomoEl.style.color = '';
+  intEl.textContent  = '0.00';          intEl.style.color  = '';
+  flashResult(lomoEl);
+}
+
+function calcPeso() {
+  const d = +document.getElementById('diamPeso').value || 0;
+  const e = +document.getElementById('espesor').value  || 0;
+  const el = document.getElementById('r-peso');
+
+  if (d <= 0 || e <= 0) { el.textContent = '—'; el.style.color = ''; return; }
+  if (e >= d / 2) {
+    el.textContent = '⚠ ESPESOR INVÁLIDO';
+    el.style.color = 'var(--red)';
+    return;
+  }
+  // π × (D − e) × e × ρ  |  D,e en mm, ρ=7.93 g/cm³ → kg/m
+  const peso = Math.PI * (d - e) * e * 7.93 / 1000;
+  showOk('r-peso', peso.toFixed(3));
+}
+
+function calcDesarrollo() {
+  const d   = +document.getElementById('desDiam').value  || 0;
+  const Rc  = +document.getElementById('radioCodo').value || 0;
+  const ang = +document.getElementById('angDes').value    || 0;
+
+  const clearIds = ['r-des-lomo','r-des-garganta','r-des-dif'];
+  const instr = document.getElementById('r-des-instrucciones');
+
+  if (d <= 0 || Rc <= 0 || ang <= 0 || ang > 360) {
+    clearIds.forEach(id => document.getElementById(id).textContent = '—');
+    instr.textContent = ang > 360 ? '⚠ El ángulo no puede superar 360°.' : 'Introduce los parámetros y pulsa CALCULAR.';
+    return;
+  }
+
+  const r  = d / 2;
+  if (Rc <= r) {
+    clearIds.forEach(id => document.getElementById(id).textContent = '—');
+    instr.textContent = '⚠ El radio de curvatura (Rc) debe ser mayor que el radio exterior del tubo (Ø/2).';
+    return;
+  }
+
+  const angR     = ang * Math.PI / 180;
+  const lomo     = (Rc + r) * angR;
+  const garganta = (Rc - r) * angR;
+  const dif      = lomo - garganta;
+
+  showOk('r-des-lomo',     lomo.toFixed(2));
+  showOk('r-des-garganta', garganta.toFixed(2));
+  showOk('r-des-dif',      dif.toFixed(2));
+
+  instr.innerHTML =
+    `Marca <strong style="color:var(--cyan)">${lomo.toFixed(2)} mm</strong> desde la cara en el <strong>LOMO</strong> (exterior).\n` +
+    `Marca <strong style="color:var(--cyan)">${garganta.toFixed(2)} mm</strong> desde la cara en la <strong>GARGANTA</strong> (interior).\n` +
+    `Une los dos puntos con un fleje. Diferencia lomo-garganta: <strong style="color:var(--orange)">${dif.toFixed(2)} mm</strong>.`;
+}
+
+// ═══════════════════════════════════════════════════
+// TAB 2 — INJERTO
+// ═══════════════════════════════════════════════════
+// Labels para injerto a 90° (perfil simétrico)
+const POS_LABELS_90 = ['CORONA','','CUAD.+','LATERAL','CUAD.+','','VALLE','','CUAD.-','LATERAL','CUAD.-',''];
+// Labels para injerto oblicuo (perfil asimétrico — mínimo en 0°, máximo en 180°)
+const POS_LABELS_OBL = ['MÍN.','','','','','','MÁX.','','','','',''];
+
+function calcInjerto() {
+  const D      = +document.getElementById('colector').value || 0;
+  const d      = +document.getElementById('injerto').value  || 0;
+  const esp    = +document.getElementById('espInj').value   || 0;
+  const angVal = parseFloat(document.getElementById('angInj').value);
+  const tbody  = document.getElementById('inj-tbody');
+
+  const errRow = (msg) => {
+    tbody.innerHTML = `<tr><td colspan="4" style="color:var(--red);padding:14px;text-align:center;font-family:var(--mono);font-size:11px;">${msg}</td></tr>`;
+    ['r-inj-di','r-inj-max','r-inj-des'].forEach(id => document.getElementById(id).textContent = '—');
+  };
+
+  tbody.innerHTML = '';
+  if (D <= 0 || d <= 0)                                     return errRow('⚠ Introduce diámetros válidos (> 0)');
+  if (esp <= 0)                                             return errRow('⚠ Introduce el espesor de pared del injerto');
+  if (esp >= d / 2)                                         return errRow('⚠ Espesor inválido — mayor que el radio del injerto');
+  if (d >= D)                                               return errRow('⚠ El injerto debe ser menor que el colector');
+  if (isNaN(angVal) || angVal <= 0 || angVal > 90)          return errRow('⚠ Ángulo debe estar entre 1° y 90°');
+
+  const R     = D / 2;
+  const r_int = (d - 2 * esp) / 2;   // radio INTERIOR del injerto
+  const N     = 12;                   // 12 puntos cada 30°
+  const sinA  = Math.sin(angVal * Math.PI / 180);
+  const tanA  = Math.tan(angVal * Math.PI / 180);
+  // Para ang=90° el perfil es simétrico (corona/lateral/valle en posiciones fijas)
+  // Para ang<90° el perfil es asimétrico — mínimo en 0°, máximo en 180°
+  const posLabels = Math.abs(angVal - 90) < 0.5 ? POS_LABELS_90 : POS_LABELS_OBL;
+
+  const pts = [];
+  for (let i = 0; i < N; i++) {
+    const deg   = i * 360 / N;
+    const m     = deg * Math.PI / 180;
+    const under = R * R - Math.pow(r_int * Math.sin(m), 2);
+    if (under < 0) { pts.push({ g: deg, v: null, label: posLabels[i] }); continue; }
+    const h = (Math.sqrt(under) / sinA) - (r_int * Math.cos(m) / tanA);
+    pts.push({ g: deg, v: h, label: posLabels[i] });
+  }
+
+  const validVals = pts.filter(p => p.v !== null).map(p => p.v);
+  if (!validVals.length) return errRow('⚠ Geometría imposible — revisa los valores');
+
+  const min    = Math.min(...validVals);
+  const max    = Math.max(...validVals);
+  const des    = Math.PI * d;   // desarrollo exterior del injerto
+
+  // Actualizar resumen
+  showOk('r-inj-di',  r_int.toFixed(2) + ' / ' + (r_int * 2).toFixed(2));
+  showOk('r-inj-max', (max - min).toFixed(2));
+  showOk('r-inj-des', des.toFixed(2));
+
+  const frag = document.createDocumentFragment();
+  pts.forEach((p, i) => {
+    const cut   = p.v !== null ? (p.v - min).toFixed(2) : '—';
+    const isMin = p.v !== null && Math.abs(p.v - min) < 0.001;
+    const tr    = document.createElement('tr');
+    if (isMin) tr.className = 'row-min';
+    tr.innerHTML = `<td class="pt">${i + 1}</td>
+      <td>${p.g.toFixed(0)}°</td>
+      <td class="${p.v !== null ? 'val' : ''}">${cut}</td>
+      <td style="font-size:9px;color:var(--text3);letter-spacing:0.5px;">${p.label}</td>`;
+    frag.appendChild(tr);
+  });
+  tbody.appendChild(frag);
+}
+
+// ═══════════════════════════════════════════════════
+// TAB 5 — TUBERÍAS (CATÁLOGO)
+// ═══════════════════════════════════════════════════
+const PIPE_DATA = [
+  ['DN 15','½"',   21.3, 1.65, '5S',  0.80],['DN 20','¾"',   26.9, 1.65, '5S',  1.03],
+  ['DN 25','1"',   33.7, 1.65, '5S',  1.31],['DN 32','1¼"',  42.4, 1.65, '5S',  1.67],
+  ['DN 40','1½"',  48.3, 1.65, '5S',  1.91],['DN 50','2"',   60.3, 1.65, '5S',  2.41],
+  ['DN 65','2½"',  73.0, 2.00, '5S',  3.56],['DN 80','3"',   88.9, 2.00, '5S',  4.35],
+  ['DN 100','4"', 114.3, 2.11, '5S',  5.90],['DN 125','5"', 141.3, 2.77, '5S',  9.53],
+  ['DN 150','6"', 168.3, 2.77, '5S', 11.39],['DN 200','8"', 219.1, 2.77, '5S', 14.91],
+  ['DN 250','10"',273.0, 3.40, '5S', 22.86],['DN 300','12"',323.8, 3.96, '5S', 31.54],
+  ['DN 15','½"',   21.3, 2.11, '10S', 1.00],['DN 20','¾"',   26.9, 2.11, '10S', 1.29],
+  ['DN 25','1"',   33.7, 2.77, '10S', 2.10],['DN 32','1¼"',  42.4, 2.77, '10S', 2.69],
+  ['DN 40','1½"',  48.3, 2.77, '10S', 3.10],['DN 50','2"',   60.3, 2.77, '10S', 3.93],
+  ['DN 65','2½"',  73.0, 3.05, '10S', 5.40],['DN 80','3"',   88.9, 3.05, '10S', 6.63],
+  ['DN 100','4"', 114.3, 3.05, '10S', 8.58],['DN 125','5"', 141.3, 3.40, '10S',11.84],
+  ['DN 150','6"', 168.3, 3.40, '10S',14.15],['DN 200','8"', 219.1, 3.76, '10S',20.38],
+  ['DN 250','10"',273.0, 4.19, '10S',28.25],['DN 300','12"',323.8, 4.57, '10S',36.48],
+  ['DN 15','½"',   21.3, 2.77, '40S', 1.27],['DN 20','¾"',   26.9, 2.87, '40S', 1.69],
+  ['DN 25','1"',   33.7, 3.38, '40S', 2.50],['DN 32','1¼"',  42.4, 3.56, '40S', 3.39],
+  ['DN 40','1½"',  48.3, 3.68, '40S', 4.05],['DN 50','2"',   60.3, 3.91, '40S', 5.44],
+  ['DN 65','2½"',  73.0, 5.16, '40S', 8.64],['DN 80','3"',   88.9, 5.49, '40S',11.29],
+  ['DN 100','4"', 114.3, 6.02, '40S',16.07],['DN 125','5"', 141.3, 6.55, '40S',21.77],
+  ['DN 150','6"', 168.3, 7.11, '40S',28.26],['DN 200','8"', 219.1, 8.18, '40S',42.55],
+  ['DN 250','10"',273.0, 9.27, '40S',60.29],['DN 300','12"',323.8,10.31, '40S',79.73],
+  ['DN 15','½"',   21.3, 3.73, '80S', 1.62],['DN 20','¾"',   26.9, 3.91, '80S', 2.20],
+  ['DN 25','1"',   33.7, 4.55, '80S', 3.24],['DN 32','1¼"',  42.4, 4.85, '80S', 4.47],
+  ['DN 40','1½"',  48.3, 5.08, '80S', 5.41],['DN 50','2"',   60.3, 5.54, '80S', 7.48],
+  ['DN 65','2½"',  73.0, 7.01, '80S',11.41],['DN 80','3"',   88.9, 7.62, '80S',15.27],
+  ['DN 100','4"', 114.3, 8.56, '80S',22.32],['DN 125','5"', 141.3, 9.53, '80S',31.22],
+  ['DN 150','6"', 168.3,10.97, '80S',42.56],['DN 200','8"', 219.1,12.70, '80S',64.64],
+  ['DN 250','10"',273.0,12.70, '80S',81.55],['DN 300','12"',323.8,12.70, '80S',97.46],
+];
+
+let currentSerie = 'all';
+
+function renderPipes(data) {
+  const tbody = document.getElementById('pipe-tbody');
+  tbody.innerHTML = '';
+  if (!data.length) {
+    tbody.innerHTML = '<tr><td colspan="5" style="color:var(--text3);padding:20px;text-align:center;font-family:var(--mono);">SIN RESULTADOS</td></tr>';
+    return;
+  }
+  const frag = document.createDocumentFragment();
+  data.forEach(r => {
+    const sColor = r[4]==='5S'?'var(--cyan)':r[4]==='10S'?'var(--green)':r[4]==='40S'?'var(--orange)':'var(--red)';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${r[0]}<br><span style="font-size:9px;color:var(--text3);">${r[1]}</span></td>
+      <td>${r[2]}</td><td>${r[3]}</td>
+      <td><span style="color:${sColor};font-size:10px;font-weight:700;">${r[4]}</span></td>
+      <td class="kg">${r[5].toFixed(2)}</td>`;
+    frag.appendChild(tr);
+  });
+  tbody.appendChild(frag);
+}
+
+function filterPipes() {
+  const q = document.getElementById('pipe-search').value.toLowerCase().trim();
+  let data = currentSerie === 'all' ? PIPE_DATA : PIPE_DATA.filter(r => r[4] === currentSerie);
+  if (q) data = data.filter(r =>
+    r[0].toLowerCase().includes(q) || r[1].toLowerCase().includes(q) ||
+    String(r[2]).includes(q) || r[4].toLowerCase().includes(q)
+  );
+  renderPipes(data);
+}
+
+function setSerie(s, btn) {
+  currentSerie = s;
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
+  btn.classList.add('on');
+  filterPipes();
+}
+
+// ═══════════════════════════════════════════════════
+// TAB 6 — CONVERSORES Y MÁS CÁLCULOS
+// ═══════════════════════════════════════════════════
+function mm2in() {
+  const v = parseFloat(document.getElementById('c-mm').value);
+  document.getElementById('r-mm-in').textContent = isNaN(v) ? '—' : (v / 25.4).toFixed(4);
+}
+function in2mm() {
+  const v = parseFloat(document.getElementById('c-in').value);
+  document.getElementById('r-in-mm').textContent = isNaN(v) ? '—' : (v * 25.4).toFixed(3);
+}
+function setIn(val) { document.getElementById('c-in').value = val; in2mm(); }
+
+function c2f() {
+  const v = parseFloat(document.getElementById('c-cel').value);
+  document.getElementById('r-c-f').textContent = isNaN(v) ? '—' : (v * 9/5 + 32).toFixed(2);
+}
+function f2c() {
+  const v = parseFloat(document.getElementById('c-fahr').value);
+  document.getElementById('r-f-c').textContent = isNaN(v) ? '—' : ((v - 32) * 5/9).toFixed(2);
+}
+
+function convBar() {
+  const v = document.getElementById('c-bar').value;
+  const b = parseFloat(v);
+  if (v === '' || isNaN(b)) {
+    ['r-psi','r-kpa','r-atm','r-mpa'].forEach(id => document.getElementById(id).textContent = '—');
+    return;
+  }
+  document.getElementById('r-psi').textContent = (b * 14.5038).toFixed(3);
+  document.getElementById('r-kpa').textContent = (b * 100).toFixed(2);
+  document.getElementById('r-atm').textContent = (b * 0.986923).toFixed(5);
+  document.getElementById('r-mpa').textContent = (b * 0.1).toFixed(4);
+}
+
+function calcReduccion() {
+  const d1  = +document.getElementById('red-d1').value  || 0;
+  const d2  = +document.getElementById('red-d2').value  || 0;
+  const lon = +document.getElementById('red-lon').value || 0;
+
+  const clearAll = () => ['r-red-ang','r-red-gen','r-red-exc','r-red-R','r-red-r','r-red-sector'].forEach(id => {
+    const el = document.getElementById(id); if(el) el.textContent = '—';
+  });
+
+  if (d1 <= 0 || d2 <= 0 || lon <= 0) { clearAll(); return; }
+  if (d1 === d2) {
+    clearAll();
+    document.getElementById('r-red-ang').textContent = '0.00';
+    document.getElementById('r-red-gen').textContent = lon.toFixed(2);
+    return;
+  }
+
+  const D = Math.max(d1, d2);
+  const d = Math.min(d1, d2);
+  const RD = D / 2, Rd = d / 2;
+  const deltaR  = RD - Rd;
+  const angCono = Math.atan2(deltaR, lon) * 180 / Math.PI;
+  const gen     = Math.sqrt(deltaR * deltaR + lon * lon);
+
+  const Rdes = RD * gen / deltaR;
+  const rdes = Rd * gen / deltaR;
+  const angSector = 360 * RD / Rdes;
+
+  showOk('r-red-ang',    angCono.toFixed(2));
+  showOk('r-red-gen',    gen.toFixed(2));
+  showOk('r-red-R',      Rdes.toFixed(2));
+  showOk('r-red-r',      rdes.toFixed(2));
+  showOk('r-red-sector', angSector.toFixed(2));
+  if (redTipo === 'excentrica') showOk('r-red-exc', deltaR.toFixed(2));
+}
+
+let redTipo = 'concentrica';
+function setRedTipo(t) {
+  redTipo = t;
+  document.getElementById('red-conc-btn').classList.toggle('on', t === 'concentrica');
+  document.getElementById('red-exc-btn').classList.toggle('on',  t === 'excentrica');
+  document.getElementById('red-exc-res').style.display = t === 'excentrica' ? '' : 'none';
+  const svg = document.getElementById('red-svg');
+  if (t === 'excentrica') {
+    svg.innerHTML = `<rect width="300" height="100" fill="#07090c"/>
+      <line x1="10" y1="50" x2="50" y2="50" stroke="#00ff88" stroke-width="4"/>
+      <path d="M50,15 L200,30 L200,70 L50,85 Z" fill="rgba(0,255,136,0.07)" stroke="#00ff88" stroke-width="1.5"/>
+      <line x1="200" y1="30" x2="280" y2="30" stroke="#00ff88" stroke-width="4"/>
+      <line x1="200" y1="70" x2="280" y2="70" stroke="#00ff88" stroke-width="4"/>
+      <text x="50" y="95" font-family="monospace" font-size="8" fill="#00ff88">Ø1</text>
+      <text x="270" y="28" font-family="monospace" font-size="8" fill="#00ff88">Ø2</text>
+      <line x1="50" y1="85" x2="200" y2="70" stroke="#ff7b00" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
+      <text x="120" y="95" font-family="monospace" font-size="8" fill="#ff7b00" text-anchor="middle">OFFSET EXC.</text>`;
+  } else {
+    svg.innerHTML = `<rect width="300" height="100" fill="#07090c"/>
+      <line x1="10" y1="50" x2="50" y2="50" stroke="#00ff88" stroke-width="4"/>
+      <path d="M50,20 L200,35 L200,65 L50,80 Z" fill="rgba(0,255,136,0.07)" stroke="#00ff88" stroke-width="1.5"/>
+      <line x1="200" y1="35" x2="280" y2="35" stroke="#00ff88" stroke-width="4"/>
+      <line x1="200" y1="65" x2="280" y2="65" stroke="#00ff88" stroke-width="4"/>
+      <text x="5" y="18" font-family="monospace" font-size="8" fill="#00ff88">Ø1</text>
+      <text x="285" y="33" font-family="monospace" font-size="8" fill="#00ff88">Ø2</text>`;
+  }
+}
+
+function calcCorteReduccion() {
+  const d1  = +document.getElementById('rc-d1').value   || 0;
+  const d2  = +document.getElementById('rc-d2').value   || 0;
+  const lon = +document.getElementById('rc-lon').value  || 0;
+  const d1n = +document.getElementById('rc-d1new').value || 0;
+  const d2n = +document.getElementById('rc-d2new').value || 0;
+  const info = document.getElementById('rc-instrucciones');
+
+  if (d1 <= 0 || d2 <= 0 || lon <= 0) {
+    info.textContent = '⚠ Introduce diámetros y longitud de la reducción comercial.';
+    return;
+  }
+  if (d1 <= d2) {
+    info.textContent = '⚠ El Ø grande debe ser mayor que el Ø pequeño.';
+    return;
+  }
+
+  const R1 = d1 / 2, R2 = d2 / 2;
+
+  // Corte por extremo grande
+  if (d1n > 0) {
+    const R1n = d1n / 2;
+    if (R1n > R1 || R1n < R2) {
+      document.getElementById('r-rc-corte1').textContent = 'FUERA DE RANGO';
+      document.getElementById('r-rc-corte1').style.color = 'var(--red)';
+      document.getElementById('r-rc-resto1').textContent = '—';
+    } else {
+      const x1 = (R1 - R1n) * lon / (R1 - R2);
+      showOk('r-rc-corte1', x1.toFixed(2), 'var(--orange)');
+      showOk('r-rc-resto1', (lon - x1).toFixed(2), 'var(--text2)');
+    }
+  } else {
+    document.getElementById('r-rc-corte1').textContent = '—';
+    document.getElementById('r-rc-resto1').textContent = '—';
+  }
+
+  // Corte por extremo pequeño
+  if (d2n > 0) {
+    const R2n = d2n / 2;
+    if (R2n < R2 || R2n > R1) {
+      document.getElementById('r-rc-corte2').textContent = 'FUERA DE RANGO';
+      document.getElementById('r-rc-corte2').style.color = 'var(--red)';
+      document.getElementById('r-rc-resto2').textContent = '—';
+    } else {
+      const x2 = (R2n - R2) * lon / (R1 - R2);
+      showOk('r-rc-corte2', x2.toFixed(2), 'var(--cyan)');
+      showOk('r-rc-resto2', (lon - x2).toFixed(2), 'var(--text2)');
+    }
+  } else {
+    document.getElementById('r-rc-corte2').textContent = '—';
+    document.getElementById('r-rc-resto2').textContent = '—';
+  }
+
+  // Instrucciones
+  const lines = [];
+  if (d1n > 0) lines.push(`<strong style="color:var(--orange)">Extremo grande:</strong> Corta a la distancia indicada desde el extremo grande. Ø resultante: <strong>${d1n} mm</strong>.`);
+  if (d2n > 0) lines.push(`<strong style="color:var(--cyan)">Extremo pequeño:</strong> Corta a la distancia indicada desde el extremo pequeño. Ø resultante: <strong>${d2n} mm</strong>.`);
+  if (!lines.length) lines.push('Introduce los Ø deseados en cada extremo para calcular los cortes.');
+  else lines.push('El diámetro varía linealmente a lo largo de la reducción cónica.');
+  info.innerHTML = lines.join('\n');
+}
+
+function calcNipleBridas() {
+  const cac = +document.getElementById('nb-cac').value || 0;
+  const b1  = +document.getElementById('nb-b1').value  || 0;
+  const b2  = +document.getElementById('nb-b2').value  || 0;
+  const el  = document.getElementById('r-nb-niple');
+
+  if (cac <= 0) { el.textContent = '—'; el.style.color = ''; return; }
+
+  const niple = cac - b1 - b2;
+  if (niple < 0) {
+    el.textContent = '⚠ NEGATIVO';
+    el.style.color = 'var(--red)';
+    return;
+  }
+  showOk('r-nb-niple', niple.toFixed(2));
+}
+
+function calcVolumen() {
+  const d = +document.getElementById('vol-d').value || 0;
+  const e = +document.getElementById('vol-e').value || 0;
+  const l = +document.getElementById('vol-l').value || 0;
+
+  if (d <= 0 || e <= 0 || l <= 0) {
+    ['r-vol-di','r-vol-lm','r-vol-tot'].forEach(id => document.getElementById(id).textContent = '—');
+    return;
+  }
+  const di = d - 2 * e;
+  if (di <= 0) {
+    document.getElementById('r-vol-di').textContent = '⚠ ESPESOR INVÁLIDO';
+    document.getElementById('r-vol-di').style.color = 'var(--red)';
+    ['r-vol-lm','r-vol-tot'].forEach(id => document.getElementById(id).textContent = '—');
+    return;
+  }
+  const ri    = di / 2;
+  const area  = Math.PI * ri * ri;            // mm²
+  const areaM = area / 1e6;                   // m²
+  const lm    = areaM * 1000;                 // litros/metro
+  const tot   = areaM * (l / 1000) * 1000;   // litros totales
+  showOk('r-vol-di', di.toFixed(2));
+  showOk('r-vol-lm', lm.toFixed(3));
+  showOk('r-vol-tot', tot.toFixed(3));
+}
+
+// ═══════════════════════════════════════════════════
+// TAB 3 — DESVÍO CON CODOS
+// ═══════════════════════════════════════════════════
+let modoDesv = 'offset';
+
+function setModoDesv(m) {
+  modoDesv = m;
+  document.getElementById('modo-offset').style.display = m === 'offset' ? '' : 'none';
+  document.getElementById('modo-xyz').style.display    = m === 'xyz'    ? '' : 'none';
+  document.getElementById('modo-offset-btn').classList.toggle('on', m === 'offset');
+  document.getElementById('modo-xyz-btn').classList.toggle('on',    m === 'xyz');
+  ['r-desv-c1','r-desv-niple','r-desv-c2'].forEach(id => document.getElementById(id).textContent = '—');
+  document.getElementById('r-desv-instrucciones').textContent = 'Introduce los parámetros y pulsa CALCULAR.';
+  document.getElementById('desv-warn').style.display = 'none';
+}
+
+function calcDesvioCodos() {
+  let avance, offsetVal, angPlanta;
+  const warn = document.getElementById('desv-warn');
+  warn.style.display = 'none';
+
+  if (modoDesv === 'offset') {
+    avance    = +document.getElementById('dv-avance').value    || 0;
+    offsetVal = +document.getElementById('dv-offset').value    || 0;
+    angPlanta = +document.getElementById('dv-angplanta').value || 0;
+    if (offsetVal <= 0) {
+      document.getElementById('r-desv-instrucciones').textContent = '⚠ El offset debe ser mayor que 0.';
+      return;
+    }
+  } else {
+    // BAYONETA GIRADA — fórmulas del manual de capacitación
+    avance          = +document.getElementById('dv-avance2').value    || 0;
+    const altura    = +document.getElementById('dv-altura').value     || 0;
+    const desviacion= +document.getElementById('dv-desviacion').value || 0;
+    const diam      = +document.getElementById('dv-diam').value       || 0;
+
+    if (altura <= 0 && desviacion <= 0) {
+      document.getElementById('r-desv-instrucciones').textContent = '⚠ Introduce altura y/o desviación.';
+      return;
+    }
+    if (avance <= 0) {
+      document.getElementById('r-desv-instrucciones').textContent = '⚠ El avance del codo debe ser mayor que 0.';
+      return;
+    }
+
+    // Paso 1: A = diagonal en el plano (altura² + desviación²)
+    const A = Math.sqrt(altura*altura + desviacion*desviacion);
+
+    // Paso 2: ángulo B = arctan(A / avance) → ángulo de montaje
+    const angB  = Math.atan(A / avance) * 180 / Math.PI;
+    const angBR = angB * Math.PI / 180;
+    const angCorte = angB / 2;
+
+    // Paso 3: recorrido = A / sin(ángulo B)  [cosecante × A]
+    const recorrido = A / Math.sin(angBR);
+
+    // Paso 4: ángulo C = arctan(desviación / altura) → giro del segundo codo
+    let angC = 0;
+    if (altura > 0.001) {
+      angC = Math.atan(desviacion / altura) * 180 / Math.PI;
+    } else {
+      angC = 90;
+    }
+
+    // Paso 5: arco F = RE × angC × 0.01745
+    const RE    = diam / 2;
+    const arcoF = RE > 0 ? RE * angC * 0.01745 : null;
+
+    // Mostrar resultados
+    document.getElementById('r-desv-c1').textContent    = angCorte.toFixed(2) + '°';
+    document.getElementById('r-desv-niple').textContent = recorrido.toFixed(1);
+    document.getElementById('r-desv-c2').textContent    = angCorte.toFixed(2) + '°';
+    updateDesvDiagram(angB, true);
+
+    const arcoTxt = arcoF !== null ? `\n5. Arco F (marca en tubo): <strong style="color:var(--cyan)">${arcoF.toFixed(2)} mm</strong>.` : '';
+    document.getElementById('r-desv-instrucciones').innerHTML =
+      `1. Diagonal plano (A): <strong style="color:var(--cyan)">${A.toFixed(2)} mm</strong>.\n` +
+      `2. Ángulo de montaje B: <strong style="color:var(--cyan)">${angB.toFixed(2)}°</strong> → corta cada codo a <strong style="color:var(--orange)">${angCorte.toFixed(2)}°</strong>.\n` +
+      `3. Recorrido (niple + avances): <strong style="color:var(--cyan)">${recorrido.toFixed(2)} mm</strong>.\n` +
+      `4. Ángulo de giro C: <strong style="color:var(--orange)">${angC.toFixed(2)}°</strong> — orienta el segundo codo este ángulo respecto al primero.` +
+      arcoTxt;
+    return;
+  }
+
+  if (angPlanta <= 0 || angPlanta > 90) {
+    warn.style.display  = '';
+    warn.textContent    = angPlanta <= 0
+      ? '⚠ El ángulo de desvío debe ser mayor que 0°.'
+      : '⚠ Ángulo > 90°. No se puede resolver con un solo niple y dos codos de 90°.';
+    document.getElementById('r-desv-instrucciones').textContent = 'Revisa los parámetros.';
+    return;
+  }
+
+  const alpha  = angPlanta / 2;
+  const alphaR = alpha     * Math.PI / 180;
+  const angTR  = angPlanta * Math.PI / 180;
+  let   niple  = Math.abs(Math.sin(angTR)) < 0.001
+    ? 0
+    : (offsetVal - 2 * avance * Math.sin(alphaR)) / Math.sin(angTR);
+
+  if (niple < 0) {
+    niple = 0;
+    warn.style.display = '';
+    warn.textContent   = '⚠ Offset pequeño para niple. Los codos irán enfrentados sin niple.';
+  }
+
+  document.getElementById('r-desv-c1').textContent    = alpha.toFixed(1) + '°';
+  document.getElementById('r-desv-niple').textContent = niple.toFixed(1);
+  document.getElementById('r-desv-c2').textContent    = alpha.toFixed(1) + '°';
+  updateDesvDiagram(angPlanta, niple > 0);
+
+  document.getElementById('r-desv-instrucciones').innerHTML =
+    `1. Corta <strong style="color:var(--cyan)">${alpha.toFixed(1)}°</strong> en ambos codos de 90° (C1 y C2).\n` +
+    `2. Niple central: <strong style="color:var(--orange)">${niple.toFixed(1)} mm</strong>.\n` +
+    `3. Orienta C1 y C2 enfrentados simétricamente.\n` +
+    `4. Eje de salida desviado <strong style="color:var(--green)">${angPlanta.toFixed(1)}°</strong> respecto al de entrada.`;
+}
+
+function updateDesvDiagram(angPlanta, hasNiple) {
+  const angR   = angPlanta * Math.PI / 180;
+  const c2x    = hasNiple ? 230 : 140;
+  const outLen = 60;
+  const ex = Math.min(c2x + 10 + outLen * Math.cos(angR), 310);
+  const ey = Math.max(20, Math.min(80 + outLen * Math.sin(angR), 150));
+  const salida = document.getElementById('desv-salida-line');
+  salida.setAttribute('x1', c2x + 10);
+  salida.setAttribute('y1', 80);
+  salida.setAttribute('x2', ex);
+  salida.setAttribute('y2', ey);
+  document.getElementById('desv-ang-label').textContent    = angPlanta.toFixed(1) + '°';
+  document.getElementById('desv-niple-label').textContent  = hasNiple ? 'NIPLE' : 'SIN NIPLE';
+}
+
+// ═══════════════════════════════════════════════════
+// TAB 4 — PLANTILLAS DE TALLER
+// ═══════════════════════════════════════════════════
+
+// ─── TRUNNION EN CODO ───────────────────────────────
+let trunTipo = 'eje';
+
+function setTrunTipo(t) {
+  trunTipo = t;
+  document.getElementById('trun-eje-btn').classList.toggle('on', t === 'eje');
+  document.getElementById('trun-bajo-btn').classList.toggle('on', t === 'bajo');
+  document.getElementById('trun-eje-diag').style.display   = t === 'eje'  ? '' : 'none';
+  document.getElementById('trun-bajo-diag').style.display  = t === 'bajo' ? '' : 'none';
+  document.getElementById('trun-eje-fields').style.display = t === 'eje'  ? '' : 'none';
+  document.getElementById('trun-tbody').innerHTML = '';
+  ['r-trun-corona','r-trun-quad','r-trun-valle'].forEach(id => document.getElementById(id).textContent = '—');
+  document.getElementById('trun-instrucciones').textContent = 'Introduce los parámetros y pulsa CALCULAR.';
+}
+
+function calcTrunnion() {
+  const OD  = +document.getElementById('trun-od').value  || 0;
+  const Rc  = +document.getElementById('trun-r').value   || 0;
+  const Dt  = +document.getElementById('trun-dt').value  || 0;
+  const esp = +document.getElementById('trun-esp').value || 0;
+  const instr = document.getElementById('trun-instrucciones');
+
+  if (OD <= 0 || Rc <= 0 || Dt <= 0 || esp <= 0) {
+    instr.textContent = '⚠ Introduce todos los parámetros con valores mayores que 0.';
+    return;
+  }
+  if (esp >= Dt / 2) {
+    instr.textContent = '⚠ El espesor es mayor o igual al radio del trunnion.';
+    return;
+  }
+  if (Dt >= OD) {
+    instr.textContent = '⚠ El Ø del trunnion debe ser menor que el Ø del codo.';
+    return;
+  }
+  if (Rc <= OD / 2) {
+    instr.textContent = '⚠ El radio de curvatura debe ser mayor que el radio exterior del codo.';
+    return;
+  }
+
+  // Radio INTERIOR del trunnion — superficie real de contacto con el codo
+  const rt = (Dt - 2 * esp) / 2;
+  const Ro = OD / 2;
+  const tbody = document.getElementById('trun-tbody');
+  tbody.innerHTML = '';
+  const N = 16;
+
+  // FÓRMULA CORRECTA — intersección geométrica exacta cilindro (trunnion) con toroide (codo)
+  // Geometría: eje del trunnion = eje de la tubería, perpendicular al codo
+  // El trunnion está en el lomo del codo, su eje apunta al centro de curvatura (Rc)
+  // Punto en el trunnion: phi = ángulo alrededor, h = longitud desde la cara
+  //   posición: x=(Rc+Ro)-h, y=rt·sin(phi), z=rt·cos(phi)
+  // Intersección con toroide: (sqrt(x²+z²) - Rc)² + y² = Ro²
+  // Solución: h = (Rc+Ro) - sqrt((Rc + sqrt(Ro²-(rt·cos(phi))²))² - (rt·sin(phi))²)
+  // Resultado: laterales (90°,270°) = 0 (tangentes), corona=valle=máximo (simétrico)
+
+  const pts = [];
+  for (let i = 0; i < N; i++) {
+    const phi    = (i * 360 / N) * Math.PI / 180;
+    const s      = Math.sin(phi), c = Math.cos(phi);
+    const ins1   = Ro*Ro - (rt*c)*(rt*c);
+    if (ins1 < 0) { pts.push({ g: i*360/N, v: 0, valid: false }); continue; }
+    const A      = Rc + Math.sqrt(ins1);
+    const ins2   = A*A - (rt*s)*(rt*s);
+    if (ins2 < 0) { pts.push({ g: i*360/N, v: 0, valid: false }); continue; }
+    const h      = (Rc + Ro) - Math.sqrt(ins2);
+    pts.push({ g: i*360/N, v: h, valid: true });
+  }
+
+  const validPts = pts.filter(p => p.valid);
+  if (!validPts.length) { instr.textContent = '⚠ Geometría imposible con estos valores.'; return; }
+
+  const min  = Math.min(...validPts.map(p => p.v));
+  const max  = Math.max(...validPts.map(p => p.v));
+  const frag = document.createDocumentFragment();
+  const posL = ['CORONA','','CUAD.+','','LATERAL','','CUAD.-','','VALLE','','CUAD.-','','LATERAL','','CUAD.+',''];
+
+  pts.forEach((p, i) => {
+    const cut   = p.valid ? (p.v - min).toFixed(2) : '—';
+    const isMax = p.valid && Math.abs(p.v - max) < 0.01;
+    const tr    = document.createElement('tr');
+    tr.innerHTML = `<td class="pt">${i+1}</td><td>${p.g.toFixed(0)}°</td>
+      <td class="${p.valid ? (isMax ? 'val-p' : 'val-o') : ''}">${cut}</td>
+      <td style="font-size:9px;color:var(--text3);">${posL[i]}</td>`;
+    frag.appendChild(tr);
+  });
+  tbody.appendChild(frag);
+
+  const corona = pts[0].valid ? (pts[0].v - min).toFixed(2) : '—';
+  const quad   = pts[4].valid ? (pts[4].v - min).toFixed(2) : '—';
+  const valle  = pts[8].valid ? (pts[8].v - min).toFixed(2) : '—';
+  const sep    = (Math.PI * Dt / N).toFixed(2);
+
+  document.getElementById('r-trun-corona').textContent = corona;
+  document.getElementById('r-trun-quad').textContent   = quad;
+  document.getElementById('r-trun-valle').textContent  = valle;
+
+  instr.innerHTML =
+    `Trunnion Ø<strong style="color:var(--cyan)">${Dt} mm</strong> esp ${esp} mm (Ø int = <strong style="color:var(--orange)">${(rt*2).toFixed(2)} mm</strong>) en codo Ø${OD} mm — Rc ${Rc} mm.\n` +
+    `Eje del trunnion = eje de la tubería. Perpendicular al codo.\n\n` +
+    `Enrolla papel alrededor del trunnion (desarrollo = <strong style="color:var(--orange)">${(Math.PI*Dt).toFixed(1)} mm</strong>).\n` +
+    `Divide en ${N} partes iguales de <strong style="color:var(--orange)">${sep} mm</strong> cada una.\n` +
+    `Marca cada punto desde la línea base (laterales = 0 mm).\n\n` +
+    `Corona y valle: <strong style="color:var(--green)">${corona} mm</strong> — puntos de máximo corte.\n` +
+    `Laterales (90°/270°): 0.00 mm — puntos tangentes al codo.`;
+}
+
+// ─── ZAPATO — CODO EN COLECTOR ──────────────────────
+function calcZapato() {
+  const Dc      = +document.getElementById('zap-dc').value  || 0;
+  const Di      = +document.getElementById('zap-di').value  || 0;
+  const esp     = +document.getElementById('zap-esp').value || 0;
+  const angInc  = +document.getElementById('zap-inc').value || 90;
+  const tbody   = document.getElementById('zap-tbody');
+  const instr   = document.getElementById('zap-instrucciones');
+
+  const errRow = (msg) => {
+    tbody.innerHTML = `<tr><td colspan="4" style="color:var(--red);padding:12px;text-align:center;font-family:var(--mono);font-size:11px;">${msg}</td></tr>`;
+    ['r-zap-max','r-zap-min','r-zap-dif'].forEach(id => { const el=document.getElementById(id); if(el) el.textContent='—'; });
+  };
+
+  if (Dc <= 0 || Di <= 0 || esp <= 0) return errRow('⚠ Introduce todos los parámetros con valores > 0');
+  if (esp >= Di / 2)   return errRow('⚠ El espesor es mayor o igual al radio del codo');
+  if (Di >= Dc)        return errRow('⚠ El codo debe ser más pequeño que el colector');
+  if (angInc <= 0 || angInc > 90) return errRow('⚠ Ángulo de incidencia debe estar entre 1° y 90°');
+
+  const Rcol  = Dc / 2;
+  const re    = (Di - 2 * esp) / 2;   // radio interior del codo
+  const N     = 12;
+  const sinI  = Math.sin(angInc * Math.PI / 180);  // factor corrección por ángulo oblicuo
+  const cosI  = Math.cos(angInc * Math.PI / 180);
+
+  if (re >= Rcol) return errRow('⚠ El radio interior del codo supera el radio del colector');
+
+  const posL = ['LATERAL','','','CORONA','','','LATERAL','','','VALLE','',''];
+  const pts  = [];
+
+  for (let i = 0; i < N; i++) {
+    const phi    = (i * 360 / N) * Math.PI / 180;
+    const s      = Math.sin(phi);
+    const c      = Math.cos(phi);
+    // Fórmula corregida con ángulo de incidencia oblicuo
+    // h(phi) = (Rcol - sqrt(Rcol² - (re·sin(phi)·sin(angInc))²)) / sin(angInc) - re·cos(phi)·cos(angInc)/sin(angInc)
+    const inside = Rcol*Rcol - (re*s*sinI)*(re*s*sinI);
+    if (inside < 0) { pts.push({ g: i*360/N, h: null }); continue; }
+    const h = (Rcol - Math.sqrt(inside)) / sinI - re * c * cosI / sinI;
+    pts.push({ g: i*360/N, h: Math.max(0, h) });
+  }
+
+  const valid = pts.filter(p => p.h !== null);
+  if (!valid.length) return errRow('⚠ Geometría inválida');
+
+  const minH = Math.min(...valid.map(p => p.h));
+  const maxH = Math.max(...valid.map(p => p.h));
+  const sep  = (Math.PI * Di / N).toFixed(2);
+  const frag = document.createDocumentFragment();
+
+  pts.forEach((p, i) => {
+    const cut   = p.h !== null ? (p.h - minH).toFixed(2) : '—';
+    const isMax = p.h !== null && Math.abs(p.h - maxH) < 0.01;
+    const tr    = document.createElement('tr');
+    if (isMax) tr.style.background = 'rgba(0,212,255,0.05)';
+    tr.innerHTML = `<td class="pt">${i+1}</td><td>${p.g.toFixed(0)}°</td>
+      <td class="${p.h!==null?(isMax?'val-p':'val-o'):''}">${cut}</td>
+      <td style="font-size:9px;color:var(--text3);">${posL[i]}</td>`;
+    frag.appendChild(tr);
+  });
+  tbody.innerHTML = '';
+  tbody.appendChild(frag);
+
+  showOk('r-zap-max', (maxH - minH).toFixed(2));
+  showOk('r-zap-min', '0.00');
+  showOk('r-zap-dif', (maxH - minH).toFixed(2));
+
+  const oblNote = Math.abs(angInc - 90) > 0.5
+    ? `\nÁngulo oblicuo de <strong style="color:var(--orange)">${angInc}°</strong> — perfil asimétrico.`
+    : '';
+
+  instr.innerHTML =
+    `<strong style="color:var(--cyan)">Zapato / Boca de pescado</strong> — codo Ø ${Di} mm esp ${esp} mm (Ø int = <strong style="color:var(--orange)">${(re*2).toFixed(2)} mm</strong>) sobre colector Ø ${Dc} mm.${oblNote}\n\n` +
+    `Enrolla papel en la boca del codo (desarrollo = <strong style="color:var(--orange)">${(Math.PI*Di).toFixed(1)} mm</strong>).\n` +
+    `Divide en ${N} partes iguales de <strong style="color:var(--orange)">${sep} mm</strong> cada una.\n` +
+    `Laterales (0°/180°): <strong style="color:var(--green)">0.00 mm</strong> — puntos tangentes al colector.\n` +
+    `Corona/Valle: <strong style="color:var(--green)">${(maxH-minH).toFixed(2)} mm</strong> — máximo corte.`;
+}
+
+// ═══════════════════════════════════════════════════
+// INICIALIZACIÓN
+// ═══════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════
+// TAB 7 — LONGITUD DE CUERDA IGUAL
+// ═══════════════════════════════════════════════════
+const CUERDA_COLORS = ['#c084fc','#00d4ff','#00ff88','#ff7b00','#ff3b3b','#f0c040'];
+let cuerdaChords = [];
+let cuerdaColorIdx = 0;
+let cuerdaHover = null;
+
+function cuerdaGetR() { return parseInt(document.getElementById('cuerda-r-slider').value); }
+function cuerdaGetL() {
+  const R = cuerdaGetR();
+  const raw = parseInt(document.getElementById('cuerda-l-slider').value);
+  return (raw / 100) * R;
+}
+
+function cuerdaUpdateSliders() {
+  const R = cuerdaGetR();
+  const L = cuerdaGetL();
+  document.getElementById('cuerda-r-val').textContent = R;
+  document.getElementById('cuerda-l-val').textContent = L.toFixed(1);
+  document.getElementById('cuerda-res-r').textContent = R;
+  document.getElementById('cuerda-res-l').textContent = L.toFixed(1);
+  if (L > 0 && L <= 2 * R) {
+    const d = Math.sqrt(R * R - (L / 2) * (L / 2));
+    const ang = 2 * Math.asin(L / (2 * R)) * 180 / Math.PI;
+    const h = R - d;
+    document.getElementById('cuerda-res-d').textContent = d.toFixed(2);
+    document.getElementById('cuerda-res-ang').textContent = ang.toFixed(2);
+    document.getElementById('cuerda-res-h').textContent = h.toFixed(2);
+  } else {
+    ['cuerda-res-d','cuerda-res-ang','cuerda-res-h'].forEach(id => document.getElementById(id).textContent = '—');
+  }
+  cuerdaDraw();
+}
+
+function cuerdaClear() {
+  cuerdaChords = [];
+  cuerdaColorIdx = 0;
+  document.getElementById('cuerda-res-n').textContent = '0';
+  document.getElementById('cuerda-list').innerHTML =
+    '<div style="font-family:var(--mono);font-size:10px;color:var(--text3);text-align:center;padding:8px;">Sin cuerdas — toca el círculo</div>';
+  cuerdaDraw();
+}
+
+function cuerdaDraw() {
+  const canvas = document.getElementById('cuerda-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width / (window.devicePixelRatio || 1);
+  const H = canvas.height / (window.devicePixelRatio || 1);
+  const ox = W / 2, oy = H / 2;
+  const R = cuerdaGetR();
+  const L = cuerdaGetL();
+
+  ctx.clearRect(0, 0, W, H);
+
+  // Grid sutil
+  ctx.strokeStyle = 'rgba(255,255,255,0.03)';
+  ctx.lineWidth = 1;
+  const step = R / 3;
+  for (let x = ox % step; x < W; x += step) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+  for (let y = oy % step; y < H; y += step) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+
+  // Círculo
+  const grad = ctx.createRadialGradient(ox,oy,0,ox,oy,R);
+  grad.addColorStop(0,'rgba(192,132,252,0.06)');
+  grad.addColorStop(1,'rgba(192,132,252,0.01)');
+  ctx.fillStyle = grad;
+  ctx.beginPath(); ctx.arc(ox,oy,R,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle = 'rgba(192,132,252,0.5)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(ox,oy,R,0,Math.PI*2); ctx.stroke();
+
+  // Ejes
+  ctx.strokeStyle = 'rgba(0,212,255,0.12)';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([3,5]);
+  ctx.beginPath(); ctx.moveTo(0,oy); ctx.lineTo(W,oy); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(ox,0); ctx.lineTo(ox,H); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Centro
+  ctx.fillStyle = '#00d4ff';
+  ctx.beginPath(); ctx.arc(ox,oy,3,0,Math.PI*2); ctx.fill();
+
+  // Círculo equidistante d
+  if (L > 0 && L < 2 * R) {
+    const d = Math.sqrt(R * R - (L/2) * (L/2));
+    ctx.strokeStyle = 'rgba(192,132,252,0.25)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3,4]);
+    ctx.beginPath(); ctx.arc(ox,oy,d,0,Math.PI*2); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(192,132,252,0.5)';
+    ctx.font = `${Math.max(9,R/12)}px Share Tech Mono, monospace`;
+    ctx.fillText('d='+d.toFixed(1), ox+d+4, oy-4);
+  }
+
+  // Cuerdas trazadas
+  cuerdaChords.forEach(c => {
+    const mx = (c.p1.x+c.p2.x)/2, my = (c.p1.y+c.p2.y)/2;
+    // Perpendicular
+    ctx.save(); ctx.globalAlpha = 0.35;
+    ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 1;
+    ctx.setLineDash([2,4]);
+    ctx.beginPath(); ctx.moveTo(ox,oy); ctx.lineTo(mx,my); ctx.stroke();
+    ctx.setLineDash([]); ctx.restore();
+    // Línea
+    ctx.strokeStyle = c.color; ctx.lineWidth = 2;
+    ctx.shadowColor = c.color; ctx.shadowBlur = 8;
+    ctx.beginPath(); ctx.moveTo(c.p1.x,c.p1.y); ctx.lineTo(c.p2.x,c.p2.y); ctx.stroke();
+    ctx.shadowBlur = 0;
+    // Puntos
+    [c.p1,c.p2].forEach(p => { ctx.fillStyle = c.color; ctx.beginPath(); ctx.arc(p.x,p.y,4,0,Math.PI*2); ctx.fill(); });
+    // Punto medio
+    ctx.fillStyle = '#c084fc'; ctx.beginPath(); ctx.arc(mx,my,3,0,Math.PI*2); ctx.fill();
+  });
+
+  // Hover preview
+  if (cuerdaHover && L > 0 && L <= 2*R) {
+    const angle = Math.atan2(cuerdaHover.y - oy, cuerdaHover.x - ox);
+    const halfA = Math.asin(Math.min(1, L/(2*R)));
+    const x1 = ox+R*Math.cos(angle-halfA), y1 = oy+R*Math.sin(angle-halfA);
+    const x2 = ox+R*Math.cos(angle+halfA), y2 = oy+R*Math.sin(angle+halfA);
+    ctx.strokeStyle = 'rgba(192,132,252,0.45)';
+    ctx.lineWidth = 1.5; ctx.setLineDash([4,3]);
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(192,132,252,0.9)';
+    ctx.beginPath(); ctx.arc(cuerdaHover.x, cuerdaHover.y, 5, 0, Math.PI*2); ctx.fill();
+  }
+}
+
+function cuerdaPointOnCircle(pos, canvas) {
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.width/dpr, H = canvas.height/dpr;
+  const ox = W/2, oy = H/2;
+  const R = cuerdaGetR();
+  const dx = pos.x - ox, dy = pos.y - oy;
+  if (Math.sqrt(dx*dx+dy*dy) < 10) return null;
+  const angle = Math.atan2(dy, dx);
+  return { x: ox+R*Math.cos(angle), y: oy+R*Math.sin(angle), angle, ox, oy };
+}
+
+function cuerdaGetPos(e, canvas) {
+  const rect = canvas.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  const sx = (canvas.width/dpr) / rect.width;
+  const sy = (canvas.height/dpr) / rect.height;
+  const src = e.touches ? e.touches[0] : e;
+  return { x: (src.clientX - rect.left)*sx, y: (src.clientY - rect.top)*sy };
+}
+
+function cuerdaUpdateList() {
+  document.getElementById('cuerda-res-n').textContent = cuerdaChords.length;
+  const list = document.getElementById('cuerda-list');
+  if (!cuerdaChords.length) {
+    list.innerHTML = '<div style="font-family:var(--mono);font-size:10px;color:var(--text3);text-align:center;padding:8px;">Sin cuerdas — toca el círculo</div>';
+    return;
+  }
+  list.innerHTML = cuerdaChords.map((c,i) =>
+    `<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:rgba(192,132,252,0.05);border:1px solid var(--bdr);border-left:3px solid ${c.color};border-radius:0 6px 6px 0;font-family:var(--mono);font-size:11px;animation:fadeSlide 0.2s ease;">
+      <span style="color:${c.color};min-width:16px;">${i+1}</span>
+      <span style="color:var(--text3);flex:1;">θ=${(c.angle*180/Math.PI).toFixed(0)}°</span>
+      <span style="color:var(--text2);">L=${c.length.toFixed(1)} mm</span>
+    </div>`
+  ).join('');
+}
+
+let cuerdaCanvasInit = false;
+
+function cuerdaInitCanvas() {
+  const canvas = document.getElementById('cuerda-canvas');
+  if (!canvas) return;
+  cuerdaCanvasInit = true;
+  const dpr = window.devicePixelRatio || 1;
+  const size = canvas.parentElement.clientWidth;
+  canvas.width = size * dpr;
+  canvas.height = size * dpr;
+  canvas.getContext('2d').scale(dpr, dpr);
+  cuerdaDraw();
+
+  function addChord(e) {
+    e.preventDefault();
+    const p = cuerdaPointOnCircle(cuerdaGetPos(e, canvas), canvas);
+    if (!p) return;
+    const R = cuerdaGetR(), L = cuerdaGetL();
+    if (L <= 0 || L > 2*R) return;
+    const halfA = Math.asin(Math.min(1, L/(2*R)));
+    const x1=p.ox+R*Math.cos(p.angle-halfA), y1=p.oy+R*Math.sin(p.angle-halfA);
+    const x2=p.ox+R*Math.cos(p.angle+halfA), y2=p.oy+R*Math.sin(p.angle+halfA);
+    cuerdaChords.push({ p1:{x:x1,y:y1}, p2:{x:x2,y:y2}, length:L, angle:p.angle, color:CUERDA_COLORS[cuerdaColorIdx%CUERDA_COLORS.length] });
+    cuerdaColorIdx++;
+    cuerdaUpdateList();
+    cuerdaDraw();
+  }
+
+  canvas.addEventListener('click', addChord);
+  canvas.addEventListener('touchend', addChord, {passive:false});
+  canvas.addEventListener('mousemove', e => {
+    const p = cuerdaPointOnCircle(cuerdaGetPos(e,canvas), canvas);
+    cuerdaHover = p ? {x:p.x,y:p.y} : null;
+    cuerdaDraw();
+  });
+  canvas.addEventListener('mouseleave', () => { cuerdaHover=null; cuerdaDraw(); });
+}
+
+// ═══════════════════════════════════════════════════
+// TAB 8 — CUERDA Y ARCO DE CÍRCULO
+// ═══════════════════════════════════════════════════
+// Modos: 0=R+L, 1=R+α, 2=R+h, 3=L+h, 4=R+s, 5=L+α
+const ARCO_MODES = [
+  { a:'RADIO R (MM)',          b:'CUERDA L (MM)',         da:'r', db:'l' },
+  { a:'RADIO R (MM)',          b:'ÁNGULO CENTRAL 2α (°)', da:'r', db:'ang' },
+  { a:'RADIO R (MM)',          b:'FLECHA h (MM)',          da:'r', db:'h' },
+  { a:'CUERDA L (MM)',         b:'FLECHA h (MM)',          da:'l', db:'h' },
+  { a:'RADIO R (MM)',          b:'LONGITUD ARCO s (MM)',   da:'r', db:'s' },
+  { a:'CUERDA L (MM)',         b:'ÁNGULO CENTRAL 2α (°)', da:'l', db:'ang' },
+];
+let arcoMode = 0;
+
+function arcoSetMode(m, btn) {
+  arcoMode = m;
+  document.querySelectorAll('#arco-mode-grid .tipo-btn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  const cfg = ARCO_MODES[m];
+  document.getElementById('arco-lbl-a').textContent = cfg.a;
+  document.getElementById('arco-lbl-b').textContent = cfg.b;
+  // Valores por defecto razonables según modo
+  const defaults = {
+    r: 150, l: 200, ang: 90, h: 40, s: 240
+  };
+  document.getElementById('arco-val-a').value = defaults[cfg.da] || '';
+  document.getElementById('arco-val-b').value = defaults[cfg.db] || '';
+  arcoCalc();
+}
+
+function arcoCalc() {
+  const a = parseFloat(document.getElementById('arco-val-a').value);
+  const b = parseFloat(document.getElementById('arco-val-b').value);
+  const nota = document.getElementById('arco-nota');
+
+  const IDS = ['arco-r-r','arco-r-l','arco-r-s','arco-r-h','arco-r-ang','arco-r-d','arco-r-area','arco-r-diam','arco-r-alpha'];
+  const setErr = msg => {
+    IDS.forEach(id => { const el = document.getElementById(id); if(el) el.textContent = '—'; });
+    nota.innerHTML = '⚠ ' + msg;
+    arcoUpdateSVG(null);
+  };
+
+  if (isNaN(a) || isNaN(b) || a <= 0 || b <= 0) return setErr('Introduce dos valores positivos.');
+
+  let R, L, alpha;
+  const cfg = ARCO_MODES[arcoMode];
+
+  try {
+    if (cfg.da === 'r' && cfg.db === 'l') {
+      R = a; L = b;
+      if (L > 2*R) return setErr('La cuerda no puede ser mayor que el diámetro (L ≤ 2R).');
+      if (L === 2*R) { alpha = Math.PI/2; }
+      else { alpha = Math.asin(L / (2*R)); }
+    } else if (cfg.da === 'r' && cfg.db === 'ang') {
+      R = a; const ang2 = b;
+      if (ang2 <= 0 || ang2 >= 360) return setErr('El ángulo central debe estar entre 0° y 360°.');
+      alpha = (ang2/2) * Math.PI/180;
+      L = 2*R*Math.sin(alpha);
+    } else if (cfg.da === 'r' && cfg.db === 'h') {
+      R = a; const h = b;
+      if (h <= 0 || h > 2*R) return setErr('La flecha debe ser positiva y ≤ diámetro (2R).');
+      const cosA = (R - h) / R;
+      if (cosA < -1 || cosA > 1) return setErr('Valores incompatibles.');
+      alpha = Math.acos(Math.max(-1, Math.min(1, cosA)));
+      L = 2*R*Math.sin(alpha);
+    } else if (cfg.da === 'l' && cfg.db === 'h') {
+      L = a; const h = b;
+      if (h <= 0) return setErr('La flecha debe ser positiva.');
+      if (h > L) return setErr('La flecha no puede ser mayor que la semicuerda.');
+      R = ((L/2)*(L/2) + h*h) / (2*h);
+      if (R <= 0 || !isFinite(R)) return setErr('Valores incompatibles.');
+      const sinA = L / (2*R);
+      if (sinA > 1) return setErr('Valores incompatibles.');
+      alpha = Math.asin(Math.min(1, sinA));
+    } else if (cfg.da === 'r' && cfg.db === 's') {
+      R = a; const s = b;
+      const circ = 2*Math.PI*R;
+      if (s <= 0 || s > circ) return setErr(`El arco debe estar entre 0 y la circunferencia (${circ.toFixed(2)} mm).`);
+      alpha = s / (2*R);
+      L = 2*R*Math.sin(alpha);
+    } else if (cfg.da === 'l' && cfg.db === 'ang') {
+      L = a; const ang2 = b;
+      if (ang2 <= 0 || ang2 >= 360) return setErr('El ángulo central debe estar entre 0° y 360°.');
+      alpha = (ang2/2) * Math.PI/180;
+      const sinA = Math.sin(alpha);
+      if (sinA < 1e-10) return setErr('Ángulo demasiado pequeño.');
+      R = L / (2*sinA);
+    }
+  } catch(e) { return setErr('Error de cálculo.'); }
+
+  if (!R || R <= 0 || !isFinite(R) || !isFinite(L) || !isFinite(alpha)) return setErr('Resultado inválido.');
+
+  const d    = R * Math.cos(alpha);
+  const h    = R - d;
+  const s    = R * 2 * alpha;
+  const ang2 = 2 * alpha * 180 / Math.PI;
+  const area = R*R * (alpha - Math.sin(alpha)*Math.cos(alpha));
+
+  const fmt = n => Math.abs(n) >= 100 ? n.toFixed(2) : Math.abs(n) >= 10 ? n.toFixed(3) : n.toFixed(4);
+  document.getElementById('arco-r-r').textContent    = fmt(R);
+  document.getElementById('arco-r-l').textContent    = fmt(L);
+  document.getElementById('arco-r-s').textContent    = fmt(s);
+  document.getElementById('arco-r-h').textContent    = fmt(h);
+  document.getElementById('arco-r-ang').textContent  = ang2.toFixed(4);
+  document.getElementById('arco-r-d').textContent    = fmt(d);
+  document.getElementById('arco-r-area').textContent = area.toFixed(2);
+  document.getElementById('arco-r-diam').textContent = fmt(2*R);
+  document.getElementById('arco-r-alpha').textContent= (alpha*180/Math.PI).toFixed(4);
+
+  nota.innerHTML =
+    `R = <strong style="color:var(--purple)">${fmt(R)} mm</strong> · ` +
+    `L = <strong style="color:var(--cyan)">${fmt(L)} mm</strong> · ` +
+    `s = <strong style="color:var(--purple)">${fmt(s)} mm</strong>\n` +
+    `h = <strong style="color:var(--orange)">${fmt(h)} mm</strong> · ` +
+    `2α = <strong style="color:var(--orange)">${ang2.toFixed(3)}°</strong> · ` +
+    `d = <strong style="color:var(--green)">${fmt(d)} mm</strong>\n` +
+    `Área del segmento = <strong style="color:var(--cyan)">${area.toFixed(2)} mm²</strong>`;
+
+  arcoUpdateSVG({ R, L, h, d, s, alpha, ang2 });
+}
+
+function arcoUpdateSVG(data) {
+  // SVG viewBox: 320×200, centro del círculo en (160, 140), radio máximo ~110
+  const cx = 160, cy = 140;
+  const svgR = 110; // radio visual fijo en SVG
+
+  if (!data) {
+    document.getElementById('arco-path').setAttribute('d','');
+    document.getElementById('arco-chord').setAttribute('x1',70);
+    document.getElementById('arco-chord').setAttribute('y1',90);
+    document.getElementById('arco-chord').setAttribute('x2',250);
+    document.getElementById('arco-chord').setAttribute('y2',90);
+    return;
+  }
+
+  const { alpha } = data;
+  // El arco es simétrico respecto al eje vertical (hacia arriba desde el centro)
+  // El arco va de angle = -PI/2 - alpha a -PI/2 + alpha (arriba del círculo)
+  const startAngle = -Math.PI/2 - alpha;
+  const endAngle   = -Math.PI/2 + alpha;
+
+  const x1 = cx + svgR * Math.cos(startAngle);
+  const y1 = cy + svgR * Math.sin(startAngle);
+  const x2 = cx + svgR * Math.cos(endAngle);
+  const y2 = cy + svgR * Math.sin(endAngle);
+
+  // Punto más alto del arco (vértice superior)
+  const topX = cx;
+  const topY = cy - svgR;
+
+  const largeArc = alpha > Math.PI/2 ? 1 : 0;
+  const arcPath = `M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${svgR} ${svgR} 0 ${largeArc} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+  document.getElementById('arco-path').setAttribute('d', arcPath);
+
+  // Cuerda
+  document.getElementById('arco-chord').setAttribute('x1', x1.toFixed(1));
+  document.getElementById('arco-chord').setAttribute('y1', y1.toFixed(1));
+  document.getElementById('arco-chord').setAttribute('x2', x2.toFixed(1));
+  document.getElementById('arco-chord').setAttribute('y2', y2.toFixed(1));
+
+  // Flecha h — desde el punto medio de la cuerda al vértice del arco
+  const mx = (x1+x2)/2, my = (y1+y2)/2;
+  document.getElementById('arco-flecha-line').setAttribute('x1', mx.toFixed(1));
+  document.getElementById('arco-flecha-line').setAttribute('y1', my.toFixed(1));
+  document.getElementById('arco-flecha-line').setAttribute('x2', topX.toFixed(1));
+  document.getElementById('arco-flecha-line').setAttribute('y2', topY.toFixed(1));
+  document.getElementById('arco-flecha-dot').setAttribute('cx', topX);
+  document.getElementById('arco-flecha-dot').setAttribute('cy', topY);
+
+  // Radios
+  document.getElementById('arco-r1').setAttribute('x1', cx); document.getElementById('arco-r1').setAttribute('y1', cy);
+  document.getElementById('arco-r1').setAttribute('x2', x1.toFixed(1)); document.getElementById('arco-r1').setAttribute('y2', y1.toFixed(1));
+  document.getElementById('arco-r2').setAttribute('x1', cx); document.getElementById('arco-r2').setAttribute('y1', cy);
+  document.getElementById('arco-r2').setAttribute('x2', x2.toFixed(1)); document.getElementById('arco-r2').setAttribute('y2', y2.toFixed(1));
+}
+
+// ═══════════════════════════════════════════════════
+// TAB 9 — DIVISIÓN DE CUERDA
+// ═══════════════════════════════════════════════════
+let divMode = 0; // 0=cuerda, 1=arco, 2=círculo completo
+
+function divSetMode(m, btn) {
+  divMode = m;
+  document.querySelectorAll('#tab-divcuerda .tipo-btn').forEach(b => {
+    b.classList.remove('on');
+    b.style.borderColor = ''; b.style.color = ''; b.style.background = '';
+  });
+  btn.classList.add('on');
+  btn.style.borderColor = 'var(--cyan)'; btn.style.color = 'var(--cyan)'; btn.style.background = 'var(--cyandim)';
+  document.getElementById('div-fields-cuerda').style.display = m===0 ? '' : 'none';
+  document.getElementById('div-fields-arco').style.display   = m===1 ? '' : 'none';
+  document.getElementById('div-fields-circ').style.display   = m===2 ? '' : 'none';
+  divCalc();
+}
+
+function divCalc() {
+  const N = parseInt(document.getElementById('div-N').value) || 0;
+  const nota = document.getElementById('div-nota');
+  const tbody = document.getElementById('div-tbody');
+
+  const setErr = msg => {
+    ['div-r-paso-c','div-r-paso-a','div-r-angdiv','div-r-R','div-r-total','div-r-N'].forEach(id => {
+      const el = document.getElementById(id); if(el) el.textContent = '—';
+    });
+    nota.innerHTML = '⚠ ' + msg;
+    tbody.innerHTML = `<tr><td colspan="4" style="color:var(--red);padding:12px;text-align:center;font-family:var(--mono);font-size:11px;">⚠ ${msg}</td></tr>`;
+    divUpdateSVG(null);
+    return;
+  };
+
+  if (N < 2 || N > 360) return setErr('N debe estar entre 2 y 360 divisiones.');
+
+  let R, totalCuerda, totalArco, angTotal; // angTotal en radianes
+
+  if (divMode === 0) {
+    // Cuerda + Radio
+    const L = parseFloat(document.getElementById('div-L').value);
+    R = parseFloat(document.getElementById('div-R-c').value);
+    if (!L || !R || L <= 0 || R <= 0) return setErr('Introduce L y R positivos.');
+    if (L > 2*R) return setErr('La cuerda no puede superar el diámetro (L ≤ 2R).');
+    totalCuerda = L;
+    const alpha = Math.asin(L / (2*R));   // semiángulo
+    angTotal = 2 * alpha;
+    totalArco = R * angTotal;
+  } else if (divMode === 1) {
+    // Arco + Radio
+    const s = parseFloat(document.getElementById('div-s').value);
+    R = parseFloat(document.getElementById('div-R-a').value);
+    if (!s || !R || s <= 0 || R <= 0) return setErr('Introduce s y R positivos.');
+    if (s >= 2*Math.PI*R) return setErr('El arco no puede ser mayor que la circunferencia.');
+    totalArco = s;
+    angTotal = s / R;                      // ángulo en radianes
+    totalCuerda = 2*R * Math.sin(angTotal/2);
+  } else {
+    // Círculo completo
+    R = parseFloat(document.getElementById('div-R-k').value);
+    if (!R || R <= 0) return setErr('Introduce R positivo.');
+    angTotal = 2 * Math.PI;
+    totalArco = 2 * Math.PI * R;
+    totalCuerda = 0; // no aplica
+  }
+
+  const pasoCuerda = divMode === 2 ? (2 * R * Math.sin(Math.PI / N)) : (totalCuerda / N);
+  const pasoArco   = totalArco / N;
+  const angDiv     = angTotal * 180 / Math.PI / N;
+
+  const fmt = n => n >= 100 ? n.toFixed(3) : n.toFixed(4);
+  // En círculo, "paso cuerda" = cuerda de cada paso (compás), no distancia lineal acumulada
+  document.getElementById('div-r-paso-c').textContent = fmt(pasoCuerda);
+  document.getElementById('div-r-paso-a').textContent = fmt(pasoArco);
+  document.getElementById('div-r-angdiv').textContent = angDiv.toFixed(4);
+  document.getElementById('div-r-R').textContent      = fmt(R);
+  document.getElementById('div-r-total').textContent  = divMode === 2 ? fmt(totalArco) : (divMode===0 ? fmt(totalCuerda) : fmt(totalArco));
+  document.getElementById('div-r-N').textContent      = N;
+
+  // Actualizar método de marcado
+  document.getElementById('div-m-paso-c').textContent  = fmt(pasoCuerda) + ' mm';
+  document.getElementById('div-m-paso-a').textContent  = fmt(pasoArco) + ' mm';
+  document.getElementById('div-m-paso-c2').textContent = fmt(pasoCuerda) + ' mm';
+
+  // Construir tabla
+  tbody.innerHTML = '';
+  const frag = document.createDocumentFragment();
+
+  // Para modo círculo: mostramos los N puntos (0..N-1), cada uno con la cuerda del paso entre consecutivos
+  const nRows = divMode === 2 ? N : N + 1;
+  const chordaStep = divMode === 2 ? (2 * R * Math.sin(Math.PI / N)) : pasoCuerda;
+
+  for (let i = 0; i < nRows; i++) {
+    const isFirst = i === 0;
+    const isLast  = divMode !== 2 && i === N;
+    const distCuerda = divMode === 2 ? chordaStep * i : i * pasoCuerda;
+    const distArco   = i * pasoArco;
+    const angAccum   = i * angDiv;
+    const tr = document.createElement('tr');
+    if (isFirst || isLast) tr.style.background = 'rgba(0,212,255,0.06)';
+    tr.innerHTML = `
+      <td class="pt" style="${(isFirst||isLast)?'color:var(--cyan);':''}">${i}</td>
+      <td style="color:var(--cyan);font-size:12px;font-weight:bold;">${distCuerda.toFixed(3)}</td>
+      <td style="color:var(--purple);font-size:12px;font-weight:bold;">${distArco.toFixed(3)}</td>
+      <td style="color:var(--orange);font-size:11px;">${angAccum.toFixed(3)}°</td>`;
+    frag.appendChild(tr);
+  }
+  tbody.appendChild(frag);
+
+  // Nota de taller
+  const modoStr = divMode===0 ? `cuerda de ${fmt(totalCuerda)} mm` : divMode===1 ? `arco de ${fmt(totalArco)} mm` : 'círculo completo';
+  nota.innerHTML =
+    `Dividir ${modoStr} (R = <strong style="color:var(--cyan)">${fmt(R)} mm</strong>) en <strong style="color:var(--orange)">${N} partes iguales</strong>.\n` +
+    `Paso sobre cuerda: <strong style="color:var(--cyan)">${fmt(pasoCuerda)} mm</strong>\n` +
+    `Paso sobre arco: <strong style="color:var(--purple)">${fmt(pasoArco)} mm</strong>\n` +
+    `Ángulo por división: <strong style="color:var(--orange)">${angDiv.toFixed(4)}°</strong>`;
+
+  divUpdateSVG({ R, angTotal, N, pasoCuerda, pasoArco });
+}
+
+function divUpdateSVG({ R, angTotal, N, pasoCuerda }) {
+  const cx = 160, cy = 200, svgR = 130;
+  const isCircle = angTotal >= Math.PI * 1.99;
+
+  const startAngle = -Math.PI/2 - angTotal/2;
+  const endAngle   = -Math.PI/2 + angTotal/2;
+
+  const x0 = cx + svgR * Math.cos(startAngle);
+  const y0 = cy + svgR * Math.sin(startAngle);
+  const x1 = cx + svgR * Math.cos(endAngle);
+  const y1 = cy + svgR * Math.sin(endAngle);
+
+  const largeArc = angTotal > Math.PI ? 1 : 0;
+
+  document.getElementById('div-circle').setAttribute('cx', cx);
+  document.getElementById('div-circle').setAttribute('cy', cy);
+  document.getElementById('div-circle').setAttribute('r', svgR);
+  document.getElementById('div-center-dot').setAttribute('cx', cx);
+  document.getElementById('div-center-dot').setAttribute('cy', cy);
+
+  if (isCircle) {
+    document.getElementById('div-arc-path').setAttribute('d',
+      `M ${cx-svgR} ${cy} A ${svgR} ${svgR} 0 1 1 ${cx+svgR} ${cy} A ${svgR} ${svgR} 0 1 1 ${cx-svgR} ${cy}`);
+    document.getElementById('div-segment-fill').setAttribute('d','');
+    document.getElementById('div-chord-line').setAttribute('x1',0);
+    document.getElementById('div-chord-line').setAttribute('y1',0);
+    document.getElementById('div-chord-line').setAttribute('x2',0);
+    document.getElementById('div-chord-line').setAttribute('y2',0);
+  } else {
+    document.getElementById('div-arc-path').setAttribute('d',
+      `M ${x0.toFixed(1)} ${y0.toFixed(1)} A ${svgR} ${svgR} 0 ${largeArc} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`);
+    document.getElementById('div-segment-fill').setAttribute('d',
+      `M ${x0.toFixed(1)} ${y0.toFixed(1)} A ${svgR} ${svgR} 0 ${largeArc} 1 ${x1.toFixed(1)} ${y1.toFixed(1)} Z`);
+    document.getElementById('div-chord-line').setAttribute('x1', x0.toFixed(1));
+    document.getElementById('div-chord-line').setAttribute('y1', y0.toFixed(1));
+    document.getElementById('div-chord-line').setAttribute('x2', x1.toFixed(1));
+    document.getElementById('div-chord-line').setAttribute('y2', y1.toFixed(1));
+  }
+
+  const ptsG   = document.getElementById('div-points-g');
+  const radiiG = document.getElementById('div-radii-g');
+  ptsG.innerHTML = ''; radiiG.innerHTML = '';
+
+  for (let i = 0; i <= N; i++) {
+    if (isCircle && i === N) break;
+    const t = i / N;
+    const angle = startAngle + t * angTotal;
+
+    const pcx = isCircle ? cx + svgR * Math.cos(startAngle + t * angTotal)
+                         : x0 + t*(x1-x0);
+    const pcy = isCircle ? cy + svgR * Math.sin(startAngle + t * angTotal)
+                         : y0 + t*(y1-y0);
+    const pax = cx + svgR * Math.cos(angle);
+    const pay = cy + svgR * Math.sin(angle);
+
+    const isEndpoint = (i===0||i===N);
+
+    // Radio desde centro al arco (tenue)
+    if (!isEndpoint) {
+      const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+      line.setAttribute('x1',cx); line.setAttribute('y1',cy);
+      line.setAttribute('x2',pax.toFixed(1)); line.setAttribute('y2',pay.toFixed(1));
+      line.setAttribute('stroke','rgba(192,132,252,0.2)');
+      line.setAttribute('stroke-width','0.8');
+      line.setAttribute('stroke-dasharray','2,3');
+      radiiG.appendChild(line);
+    }
+
+    // Línea proyección cuerda→arco (solo modo no-círculo)
+    if (!isCircle && !isEndpoint) {
+      const vline = document.createElementNS('http://www.w3.org/2000/svg','line');
+      vline.setAttribute('x1',pcx.toFixed(1)); vline.setAttribute('y1',pcy.toFixed(1));
+      vline.setAttribute('x2',pax.toFixed(1)); vline.setAttribute('y2',pay.toFixed(1));
+      vline.setAttribute('stroke','rgba(255,123,0,0.3)');
+      vline.setAttribute('stroke-width','0.8');
+      vline.setAttribute('stroke-dasharray','2,2');
+      radiiG.appendChild(vline);
+
+      // Punto en cuerda
+      const dotC = document.createElementNS('http://www.w3.org/2000/svg','circle');
+      dotC.setAttribute('cx', pcx.toFixed(1)); dotC.setAttribute('cy', pcy.toFixed(1));
+      dotC.setAttribute('r','2.5'); dotC.setAttribute('fill','#ff7b00');
+      ptsG.appendChild(dotC);
+    }
+
+    // Punto en arco
+    const dotA = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    dotA.setAttribute('cx', pax.toFixed(1)); dotA.setAttribute('cy', pay.toFixed(1));
+    dotA.setAttribute('r', isEndpoint ? '4' : '3');
+    dotA.setAttribute('fill', isEndpoint ? '#00d4ff' : '#c084fc');
+    if (!isEndpoint) dotA.setAttribute('stroke','rgba(192,132,252,0.5)');
+    if (!isEndpoint) dotA.setAttribute('stroke-width','0.5');
+    ptsG.appendChild(dotA);
+
+    // Etiqueta numérica (solo N ≤ 24)
+    if (N <= 24) {
+      const lbl = document.createElementNS('http://www.w3.org/2000/svg','text');
+      const offset = 12;
+      const nx = (pax - cx), ny = (pay - cy);
+      const len = Math.sqrt(nx*nx+ny*ny)||1;
+      lbl.setAttribute('x', (pax + nx/len*offset).toFixed(1));
+      lbl.setAttribute('y', (pay + ny/len*offset + 3).toFixed(1));
+      lbl.setAttribute('font-family','Share Tech Mono,monospace');
+      lbl.setAttribute('font-size', N > 16 ? '6' : '8');
+      lbl.setAttribute('fill', isEndpoint ? '#00d4ff' : '#c084fc');
+      lbl.setAttribute('text-anchor','middle');
+      lbl.textContent = i;
+      ptsG.appendChild(lbl);
+    }
+  }
+
+  // Etiqueta paso en cuerda
+  const stepLbl = document.getElementById('div-step-label');
+  if (!isCircle) {
+    const midCx = (x0+x1)/2;
+    const midCy = Math.max((y0+y1)/2, y0, y1) + 14;
+    stepLbl.setAttribute('x', midCx.toFixed(1));
+    stepLbl.setAttribute('y', Math.min(midCy, 215).toFixed(1));
+    stepLbl.textContent = `paso = ${pasoCuerda.toFixed(3)} mm`;
+  } else {
+    stepLbl.textContent = '';
+  }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  // Calcular todos los valores iniciales con los valores por defecto
+  calcBayoneta();
+  calcCodo();
+  calcPeso();
+  calcDesarrollo();
+  calcInjerto();
+  calcReduccion();
+  calcNipleBridas();
+  calcVolumen();
+  renderPipes(PIPE_DATA);
+  cuerdaInitCanvas();
+  cuerdaUpdateSliders();
+  arcoCalc();
+  divCalc();
+
+  // Añadir event listeners para cálculo automático al escribir (inputs sin oninput en HTML)
+  // Tab 1
+  ['offset','avance'].forEach(id => document.getElementById(id)?.addEventListener('input', calcBayoneta));
+  ['diamCodo','angCodo'].forEach(id => document.getElementById(id)?.addEventListener('input', calcCodo));
+  ['diamPeso','espesor'].forEach(id => document.getElementById(id)?.addEventListener('input', calcPeso));
+  ['desDiam','radioCodo','angDes'].forEach(id => document.getElementById(id)?.addEventListener('input', calcDesarrollo));
+  // Tab 2
+  ['colector','injerto','angInj'].forEach(id => document.getElementById(id)?.addEventListener('input', calcInjerto));
+  // Tab 3
+  ['dv-avance','dv-offset','dv-angplanta','dv-avance2','dv-altura','dv-desviacion','dv-diam'].forEach(id => document.getElementById(id)?.addEventListener('input', calcDesvioCodos));
+  // Tab 4
+  ['trun-od','trun-r','trun-dt','trun-esp'].forEach(id => document.getElementById(id)?.addEventListener('input', calcTrunnion));
+  ['zap-dc','zap-di','zap-esp','zap-inc'].forEach(id => document.getElementById(id)?.addEventListener('input', calcZapato));
+  // Tab 6
+  ['nb-cac','nb-b1','nb-b2'].forEach(id => document.getElementById(id)?.addEventListener('input', calcNipleBridas));
+  ['vol-d','vol-e','vol-l'].forEach(id => document.getElementById(id)?.addEventListener('input', calcVolumen));
+  ['red-d1','red-d2','red-lon'].forEach(id => document.getElementById(id)?.addEventListener('input', calcReduccion));
+  ['rc-d1','rc-d2','rc-lon','rc-d1new','rc-d2new'].forEach(id => document.getElementById(id)?.addEventListener('input', calcCorteReduccion));
+  // Tab 6 conversores (ya tienen oninput en HTML, no necesitan listener adicional)
+  // ['c-mm','c-in','c-cel','c-fahr','c-bar'] — ya cubiertos con oninput
+});
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(r => console.log('SW registrado:', r.scope))
+      .catch(e => console.warn('SW error:', e));
+  });
+}
+</script>
+</body>
+</html>
